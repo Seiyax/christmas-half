@@ -1,0 +1,11 @@
+# Keep Vercel deployments clean, fast, and free of local/dev tooling
+blender/
+scripts/
+tests/
+test-results/
+playwright-report/
+playwright.config.js
+.local-booths/
+*.zip
+README.md
+CHANGELOG.md

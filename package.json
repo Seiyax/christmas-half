@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Cozy kawaii Christmas asynchronous photo booth for two",
   "scripts": {
-    "dev": "node server.js",
+    "dev": "node scripts/dev-server.js",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test tests/unit.spec.js",
     "test:e2e": "npx playwright test",

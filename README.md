@@ -54,7 +54,9 @@ npm test
   config.js                  Single source of truth: brand, strings, palette, BPM/beats, themes, flags
   manifest.webmanifest       PWA manifest (Add to Home Screen friendly)
   sw.js                      Offline app-shell service worker (never caches private photo API calls)
-  server.js                  Zero-dependency local dev server mounting static files + /api/booth
+  scripts/
+    dev-server.js            Zero-dependency local dev server mounting static files + /api/booth
+    generate-assets.js       Regenerates 1200x630 3D Open Graph card
   vercel.json                Vercel headers (noindex/no-store on API) & function limits
   api/
     booth.js                 Vercel serverless API implementing the exact /api/booth contract

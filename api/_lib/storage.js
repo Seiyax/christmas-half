@@ -152,8 +152,15 @@ export class LocalFileStorageAdapter {
 
 /**
  * Default production adapter: Vercel Blob.
- * Booth IDs are 144-bit crypto-random strings and are never listed or exposed
- * as raw blob URLs to clients.
+ *
+ * Uses immutable objects per phase:
+ *   - `booths/<id>.json`      written once by the host
+ *   - `booths/<id>-done.json` written once when the guest finishes
+ *
+ * Why two immutable objects instead of overwriting?
+ *   1. Completely eliminates Vercel Blob edge-cache staleness when the guest completes a booth.
+ *   2. Avoids `allowOverwrite` version differences across `@vercel/blob` releases.
+ *   3. Booth IDs have 144 bits of cryptographic entropy and are never listed or exposed as raw URLs.
  */
 export class VercelBlobStorageAdapter {
   constructor({ token, access = 'public', prefix = 'booths/' } = {}) {
@@ -173,28 +180,16 @@ export class VercelBlobStorageAdapter {
     return this._sdkPromise;
   }
 
-  key(id) {
+  hostKey(id) {
     return `${this.prefix}${id}.json`;
   }
 
-  async get(id) {
-    const cached = this.cache.get(id);
-    if (cached !== undefined) return structuredClone(cached);
+  doneKey(id) {
+    return `${this.prefix}${id}-done.json`;
+  }
 
-    const { head } = await this.sdk();
-    let meta;
-    try {
-      meta = await head(this.key(id), { token: this.token });
-    } catch (err) {
-      if (err?.name === 'BlobNotFoundError' || err?.status === 404 || /not found/i.test(String(err?.message))) {
-        return null;
-      }
-      throw err;
-    }
-    if (!meta || !meta.url) return null;
-
-    // Cache-bust query param + no-store avoids stale CDN 404/old copies right after write
-    const fetchUrl = `${meta.url}${meta.url.includes('?') ? '&' : '?'}cb=${Date.now()}`;
+  async _fetchBlobJson(url) {
+    const fetchUrl = `${url}${url.includes('?') ? '&' : '?'}cb=${Date.now()}`;
     const res = await fetch(fetchUrl, {
       cache: 'no-store',
       headers: this.access === 'private' ? { Authorization: `Bearer ${this.token}` } : {},
@@ -203,31 +198,67 @@ export class VercelBlobStorageAdapter {
     if (!res.ok) {
       throw new Error(`Blob fetch failed (${res.status})`);
     }
-    const parsed = await res.json();
+    return res.json();
+  }
+
+  async get(id) {
+    const cached = this.cache.get(id);
+    // Completed booths are immutable -> safe to serve directly from warm instance cache
+    if (cached && cached.guest) {
+      return structuredClone(cached);
+    }
+
+    const { list } = await this.sdk();
+    const { blobs } = await list({
+      token: this.token,
+      prefix: `${this.prefix}${id}`,
+      limit: 5,
+    });
+
+    const doneBlob = blobs.find((b) => b.pathname === this.doneKey(id));
+    const hostBlob = blobs.find((b) => b.pathname === this.hostKey(id));
+    const chosen = doneBlob || hostBlob;
+
+    if (!chosen) {
+      // Fall back to warm write-through cache if the brand-new blob is still propagating
+      return cached ? structuredClone(cached) : null;
+    }
+
+    const parsed = await this._fetchBlobJson(chosen.url);
+    if (!parsed) {
+      return cached ? structuredClone(cached) : null;
+    }
     this.cache.set(id, parsed);
     return parsed;
   }
 
   async put(id, record) {
     const { put } = await this.sdk();
-    await put(this.key(id), JSON.stringify(record), {
+    const pathname = record.guest ? this.doneKey(id) : this.hostKey(id);
+    await put(pathname, JSON.stringify(record), {
       token: this.token,
       access: this.access,
       addRandomSuffix: false,
-      allowOverwrite: true,
       contentType: 'application/json',
-      cacheControlMaxAge: 0,
+      cacheControlMaxAge: 60,
     });
     this.cache.set(id, structuredClone(record));
   }
 
   async del(id) {
     this.cache.delete(id);
-    const { head, del } = await this.sdk();
+    const { list, del } = await this.sdk();
     try {
-      const meta = await head(this.key(id), { token: this.token });
-      if (meta?.url) {
-        await del(meta.url, { token: this.token });
+      const { blobs } = await list({
+        token: this.token,
+        prefix: `${this.prefix}${id}`,
+        limit: 5,
+      });
+      const urls = blobs
+        .filter((b) => b.pathname === this.hostKey(id) || b.pathname === this.doneKey(id))
+        .map((b) => b.url);
+      if (urls.length) {
+        await del(urls, { token: this.token });
       }
     } catch {
       // Already deleted or missing
@@ -245,10 +276,8 @@ export class VercelBlobStorageAdapter {
       });
       for (const blob of blobs) {
         try {
-          const res = await fetch(`${blob.url}?cb=${now}`, { cache: 'no-store' });
-          if (!res.ok) continue;
-          const rec = await res.json();
-          if (isRecordExpired(rec, now)) {
+          const rec = await this._fetchBlobJson(blob.url);
+          if (rec && isRecordExpired(rec, now)) {
             await del(blob.url, { token: this.token });
             if (rec.id) this.cache.delete(rec.id);
             removed++;

@@ -22,7 +22,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'node server.js',
+    command: 'node scripts/dev-server.js',
     url: 'http://127.0.0.1:4173/api/booth?ping=1',
     reuseExistingServer: !process.env.CI,
     env: {
