@@ -202,6 +202,37 @@ def render_all_icons():
     make_sphere("PenTop", (0.58, 0, 0.8), radius=0.23, mat=M["blush"])
     render_to(s, "ico-pen.png")
 
+    # 17. Minimalist 3D Christmas QR Gift Pass Icon
+    s, M = new_icon_scene()
+    make_rounded_box("QrCard", (0, 0, 0), size=(1.68, 0.22, 1.82), bevel=0.16, rotation=(0.04, -0.06, 0.08), mat=M["cream"])
+    for fx, fz, col in [(-0.42, 0.44, "candy_red"), (0.42, 0.44, "candy_red"), (-0.42, -0.44, "candy_red"), (0.42, -0.44, "pine")]:
+        make_rounded_box(f"QrEye_{fx}_{fz}", (fx, -0.14, fz), size=(0.44, 0.1, 0.44), bevel=0.06, rotation=(0.04, -0.06, 0.08), mat=M[col])
+    make_heart_mesh("QrHeart", location=(0.0, -0.18, 0.0), scale=0.28, thickness=0.32, side="both", mat=M["gold"])
+    render_to(s, "ico-qr.png")
+
+    # 18. Minimalist 3D Download Icon (Champagne Gold Arrow + Porcelain Tray)
+    s, M = new_icon_scene()
+    make_rounded_box("DlTray", (0, 0, -0.66), size=(1.62, 0.42, 0.26), bevel=0.09, mat=M["pine"])
+    make_cylinder("DlStem", (0, 0, 0.34), radius=0.2, depth=0.92, mat=M["gold"], bevel=0.05)
+    make_cone("DlHead", (0, 0, -0.2), r1=0.46, r2=0.04, depth=0.52, rotation=(math.pi, 0, 0), mat=M["gold"])
+    render_to(s, "ico-download.png")
+
+    # 19. Minimalist 3D Share Icon (Velvet Crimson Upward Arrow + Halo)
+    s, M = new_icon_scene()
+    make_rounded_box("ShBox", (0, 0, -0.34), size=(1.44, 0.36, 0.94), bevel=0.14, mat=M["cream"])
+    make_cylinder("ShStem", (0, -0.08, 0.14), radius=0.19, depth=0.96, mat=M["candy_red"], bevel=0.05)
+    make_cone("ShHead", (0, -0.08, 0.68), r1=0.44, r2=0.04, depth=0.48, mat=M["candy_red"])
+    render_to(s, "ico-share.png")
+
+    # 20. Minimalist 3D Musical Note (Animated Side Lyrics Badge!)
+    s, M = new_icon_scene()
+    make_sphere("NoteHead1", (-0.48, 0, -0.56), radius=0.32, scale=(1.18, 0.72, 0.92), rotation=(0, 0.25, 0), mat=M["candy_red"])
+    make_sphere("NoteHead2", (0.44, 0, -0.38), radius=0.32, scale=(1.18, 0.72, 0.92), rotation=(0, 0.25, 0), mat=M["candy_red"])
+    make_cylinder("NoteStem1", (-0.24, 0, 0.12), radius=0.1, depth=1.32, mat=M["gold"], bevel=0.02)
+    make_cylinder("NoteStem2", (0.68, 0, 0.28), radius=0.1, depth=1.32, mat=M["gold"], bevel=0.02)
+    make_bezier_tube("NoteBeam", [(-0.24, 0, 0.76), (0.68, 0, 0.92)], bevel_depth=0.13, mat=M["gold"])
+    render_to(s, "ico-music.png")
+
 
 if __name__ == "__main__":
     render_all_icons()

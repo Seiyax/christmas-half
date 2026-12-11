@@ -207,28 +207,28 @@ def make_material(
 
 
 def get_palette_materials():
-    """Returns our signature Cozy Kawaii Christmas Toy-Studio material library."""
+    """Minimalist Luxury Christmas Porcelain, Botanical Pine & Champagne-Gold Studio Materials."""
     return {
-        "snow": make_material("SnowPlush", "#FFF9F2", roughness=0.56, subsurface=0.22, sheen=0.45, bump_scale=32, bump_strength=0.04),
-        "cream": make_material("CreamClay", "#FFF3E0", roughness=0.42, subsurface=0.14, coat=0.2),
-        "ginger": make_material("GingerCookie", "#CC7A3D", roughness=0.58, subsurface=0.18, sheen=0.18, bump_scale=42, bump_strength=0.09),
-        "icing": make_material("RoyalIcing", "#FFFDF9", roughness=0.18, coat=0.75, coat_roughness=0.08),
-        "candy_red": make_material("CandyRed", "#EB3D38", roughness=0.26, coat=0.55, coat_roughness=0.1, subsurface=0.1),
-        "cranberry": make_material("CranberryVelvet", "#B5202D", roughness=0.48, sheen=0.65, coat=0.15),
-        "coral_heart": make_material("CoralHeart", "#FF6663", roughness=0.32, coat=0.45, subsurface=0.15, sheen=0.25),
-        "pine": make_material("PineFelt", "#1D654E", roughness=0.52, sheen=0.45, bump_scale=38, bump_strength=0.05),
-        "pine_bright": make_material("PineBright", "#2A8467", roughness=0.38, coat=0.32, sheen=0.2),
-        "mint": make_material("MintPastel", "#A6E4C5", roughness=0.32, coat=0.35, subsurface=0.12),
-        "blush": make_material("BlushCheek", "#FF9BB2", roughness=0.44, subsurface=0.25, sheen=0.2),
-        "gold": make_material("HolidayGold", "#FFCA45", roughness=0.2, metallic=0.88, coat=0.55),
-        "gold_matte": make_material("ButterGold", "#FFC94A", roughness=0.34, metallic=0.2, coat=0.45),
-        "silver": make_material("BrushedSilver", "#DCE3EB", roughness=0.24, metallic=0.85, coat=0.3),
-        "eye": make_material("ToyButtonEye", "#23111C", roughness=0.06, coat=1.0, coat_roughness=0.03),
-        "ink": make_material("PlumInk", "#3B2230", roughness=0.36, coat=0.25),
-        "carrot": make_material("CarrotOrange", "#FF7F32", roughness=0.45, subsurface=0.15),
-        "ice_blue": make_material("FrostyCrystal", "#BEEAF7", roughness=0.14, coat=0.9, coat_roughness=0.05, subsurface=0.25),
-        "candle_glow": make_material("CandleFlame", "#FFD85E", roughness=0.2, emission_hex="#FFB830", emission_strength=4.5),
-        "glass_lens": make_material("CameraLens", "#1A2230", roughness=0.04, metallic=0.2, coat=1.0, coat_roughness=0.02),
+        "snow": make_material("PorcelainSnow", "#FCF9F4", roughness=0.44, subsurface=0.18, sheen=0.35, coat=0.2),
+        "cream": make_material("PorcelainCream", "#FAF4EA", roughness=0.38, subsurface=0.12, coat=0.25),
+        "ginger": make_material("ArtisanGinger", "#C27541", roughness=0.52, subsurface=0.15, sheen=0.16, bump_scale=46, bump_strength=0.06),
+        "icing": make_material("PearlIcing", "#FFFDF9", roughness=0.16, coat=0.8, coat_roughness=0.07),
+        "candy_red": make_material("VelvetCrimson", "#C92732", roughness=0.24, coat=0.58, coat_roughness=0.1, subsurface=0.08),
+        "cranberry": make_material("DeepCrimson", "#981924", roughness=0.42, sheen=0.65, coat=0.2),
+        "coral_heart": make_material("RoseCrimson", "#E34950", roughness=0.28, coat=0.5, subsurface=0.12, sheen=0.2),
+        "pine": make_material("EvergreenPine", "#164637", roughness=0.46, sheen=0.42, coat=0.18),
+        "pine_bright": make_material("BotanicalSage", "#22654F", roughness=0.36, coat=0.35, sheen=0.2),
+        "mint": make_material("FrostSage", "#CBE4D7", roughness=0.3, coat=0.38, subsurface=0.1),
+        "blush": make_material("SilkBlush", "#F5B8C6", roughness=0.42, subsurface=0.22, sheen=0.2),
+        "gold": make_material("ChampagneGold", "#DFB256", roughness=0.22, metallic=0.92, coat=0.5),
+        "gold_matte": make_material("SoftGold", "#E6BE6A", roughness=0.32, metallic=0.45, coat=0.4),
+        "silver": make_material("FrostedSilver", "#DDE4EC", roughness=0.24, metallic=0.82, coat=0.3),
+        "eye": make_material("ObsidianGlaze", "#1E1219", roughness=0.05, coat=1.0, coat_roughness=0.02),
+        "ink": make_material("EspressoInk", "#2C1D25", roughness=0.34, coat=0.25),
+        "carrot": make_material("TerracottaNose", "#E87A3E", roughness=0.42, subsurface=0.12),
+        "ice_blue": make_material("FrostCrystal", "#CFEBF5", roughness=0.14, coat=0.9, coat_roughness=0.05, subsurface=0.22),
+        "candle_glow": make_material("WarmFlame", "#FFE082", roughness=0.2, emission_hex="#FFB838", emission_strength=4.2),
+        "glass_lens": make_material("OpticLens", "#171D26", roughness=0.04, metallic=0.25, coat=1.0, coat_roughness=0.02),
     }
 
 

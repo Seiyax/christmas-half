@@ -13,6 +13,8 @@ export const $ = (sel) => document.querySelector(sel);
 export const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 let toastTimer = 0;
+let _lyricLineEls = [];
+let _lyricWordGroups = [];
 
 export function applyConfigTokens() {
   const root = document.documentElement.style;
@@ -55,9 +57,9 @@ export function setNotificationBadge(active) {
   }
   const badgeSvg = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-      <rect width="64" height="64" rx="18" fill="#E8453C"/>
-      <path d="M32 52 C24 44 12 36 12 24 C12 17 17 12 23 12 C27 12 30 15 32 19 C34 15 37 12 41 12 C47 12 52 17 52 24 C52 36 40 44 32 52Z" fill="#FFFDF8"/>
-      <circle cx="52" cy="14" r="10" fill="#FFC94A" stroke="#3B2230" stroke-width="3"/>
+      <rect width="64" height="64" rx="18" fill="#9E1B26"/>
+      <path d="M32 52 C24 44 12 36 12 24 C12 17 17 12 23 12 C27 12 30 15 32 19 C34 15 37 12 41 12 C47 12 52 17 52 24 C52 36 40 44 32 52Z" fill="#FDFBF7"/>
+      <circle cx="52" cy="14" r="9" fill="#D4A138" stroke="#1F181C" stroke-width="2.5"/>
     </svg>`
   );
   icon.href = `data:image/svg+xml,${badgeSvg}`;
@@ -67,30 +69,31 @@ export function buildFairyLights() {
   const host = $('#garland');
   if (!host || !CONFIG.features.fairyLights) return;
 
+  // Minimalist champagne-gold, ivory, pine-frost & crimson micro-bulbs
   const colors = [
-    '#E8453C', '#FFC94A', '#BFE8D2', '#FFD3DC',
-    '#FFC94A', '#E8453C', '#BFE8D2', '#FFC94A',
-    '#FFD3DC', '#E8453C', '#BFE8D2', '#FFC94A',
+    '#D4A138', '#C92732', '#F7E7B8', '#CFE6DB',
+    '#D4A138', '#C92732', '#F7E7B8', '#CFE6DB',
+    '#D4A138', '#C92732', '#F7E7B8', '#D4A138',
   ];
   const bulbs = colors
     .map((color, i) => {
       const t = (i + 0.5) / colors.length;
       const x = (t * 1200).toFixed(1);
-      const wave = Math.sin(t * Math.PI * 3) * 14;
-      const y = (22 + Math.abs(wave) * 0.85).toFixed(1);
+      const wave = Math.sin(t * Math.PI * 3) * 11;
+      const y = (18 + Math.abs(wave) * 0.78).toFixed(1);
       return `
         <g class="bulb" style="color:${color}">
-          <rect x="${Number(x) - 3}" y="${Number(y) - 4}" width="6" height="6" rx="1.5" fill="#1F5E4B"/>
-          <ellipse cx="${x}" cy="${Number(y) + 9}" rx="6.5" ry="9.5" fill="${color}" stroke="#3B2230" stroke-width="1.6"/>
-          <ellipse cx="${Number(x) - 2}" cy="${Number(y) + 6}" rx="1.8" ry="3" fill="#FFFFFF" opacity="0.72"/>
+          <rect x="${Number(x) - 2.2}" y="${Number(y) - 3}" width="4.4" height="4.8" rx="1.2" fill="#164234"/>
+          <ellipse cx="${x}" cy="${Number(y) + 7}" rx="4.8" ry="7.2" fill="${color}" stroke="rgba(31,24,28,0.22)" stroke-width="1"/>
+          <ellipse cx="${Number(x) - 1.4}" cy="${Number(y) + 4.8}" rx="1.3" ry="2.2" fill="#FFFFFF" opacity="0.72"/>
         </g>
       `;
     })
     .join('');
 
   host.innerHTML = `
-    <svg viewBox="0 0 1200 62" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <path d="M-10 14 Q200 48 400 20 T800 20 T1210 14" fill="none" stroke="#1F5E4B" stroke-width="3.2" stroke-linecap="round"/>
+    <svg viewBox="0 0 1200 54" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path d="M-10 12 Q200 40 400 17 T800 17 T1210 12" fill="none" stroke="rgba(22,66,52,0.45)" stroke-width="2" stroke-linecap="round"/>
       ${bulbs}
     </svg>
   `;
@@ -174,9 +177,100 @@ export function updateCameraCheckBar({ status = 'good', message = '', showRetry 
   if (retry) retry.hidden = !showRetry;
 }
 
+/* ---------- Animated Word-Synced Side Lyrics (Strictly beside photobooth!) ---------- */
+
+export function buildSideLyrics() {
+  const host = $('#lyricsList');
+  if (!host) return;
+
+  const lines = CONFIG.lyricsTimeline || [];
+  host.innerHTML = lines
+    .map(
+      (line, idx) => `
+      <div class="lyric-line ${idx === 0 ? 'active' : 'upcoming'}" data-line="${idx}">
+        ${line.words
+          .map(
+            (word, wi) =>
+              `<span class="lw" data-t="${word.t}" data-widx="${wi}">${word.w}</span>`
+          )
+          .join('')}
+      </div>
+    `
+    )
+    .join('');
+
+  _lyricLineEls = [...host.querySelectorAll('.lyric-line')];
+  _lyricWordGroups = _lyricLineEls.map((lineEl) =>
+    [...lineEl.querySelectorAll('.lw')].map((el) => ({
+      el,
+      t: Number(el.dataset.t) || 0,
+    }))
+  );
+}
+
+export function updateSideLyrics(elapsedSec = 0, shotIdx = 0) {
+  const lines = CONFIG.lyricsTimeline || [];
+  if (!_lyricLineEls.length || !lines.length) return;
+
+  // Determine active lyric line based on music timestamp (with clean fallback to pose index)
+  let activeLine = Math.min(shotIdx, lines.length - 1);
+  if (elapsedSec > 0) {
+    activeLine = 0;
+    for (let i = 0; i < lines.length; i++) {
+      if (elapsedSec >= lines[i].start) {
+        activeLine = i;
+      }
+    }
+  }
+
+  for (let i = 0; i < _lyricLineEls.length; i++) {
+    const lineEl = _lyricLineEls[i];
+    const isPast = i < activeLine;
+    const isActive = i === activeLine;
+    const isUpcoming = i > activeLine;
+
+    lineEl.classList.toggle('past', isPast);
+    lineEl.classList.toggle('active', isActive);
+    lineEl.classList.toggle('upcoming', isUpcoming);
+
+    const words = _lyricWordGroups[i];
+    if (!words) continue;
+
+    if (!isActive) {
+      for (const w of words) {
+        w.el.classList.toggle('sung', isPast);
+        w.el.classList.remove('current');
+      }
+      continue;
+    }
+
+    // Highlight words up to current music timestamp, accentuating the active word
+    let currentWordIdx = -1;
+    for (let wi = 0; wi < words.length; wi++) {
+      if (elapsedSec >= words[wi].t) {
+        currentWordIdx = wi;
+      }
+    }
+
+    for (let wi = 0; wi < words.length; wi++) {
+      words[wi].el.classList.toggle('sung', wi <= currentWordIdx);
+      words[wi].el.classList.toggle('current', wi === currentWordIdx);
+    }
+  }
+
+  const badge = $('#poseBadge');
+  if (badge) {
+    const total = CONFIG.geometry.shotsCount;
+    badge.textContent = `pose ${Math.min(shotIdx + 1, total)} / ${total}`;
+  }
+}
+
+/* ---------- Static Decor, Chips & Christmas QR Gift Pass ---------- */
+
 export function renderStaticDecor() {
   applyConfigTokens();
   buildFairyLights();
+  buildSideLyrics();
 
   const logo = $('#brandLogo');
   if (logo) logo.innerHTML = renderLogo3d();
@@ -206,7 +300,7 @@ export function renderStaticDecor() {
   const off = $('#offlineBanner');
   if (off) off.textContent = CONFIG.strings.offlineBanner;
 
-  // Build 3-step onboarding cards with Blender 3D icons
+  // Minimalist 3-step inline pill strip with Blender 3D icons
   const ob = $('#onboarding');
   if (ob) {
     ob.innerHTML = CONFIG.strings.onboarding
@@ -214,19 +308,16 @@ export function renderStaticDecor() {
         (s, i) => `
         <div class="step-card" style="--stagger:${i}">
           <span class="step-ico">${renderIcon3d(CONFIG.assets3d.icons[s.iconKey], 'ico-3d step-3d-ico')}</span>
-          <div>
-            <span class="step-title">${s.title}</span>
-            <span class="step-desc">${s.desc}</span>
-          </div>
+          <span class="step-title">${s.title}</span>
         </div>
       `
       )
       .join('');
   }
 
-  // Register smooth 3D pointer tilt on hero stage cards
-  effects.registerTilt($('#boothCabinet'), 3.6);
-  effects.registerTilt($('#gridPreviewWrap'), 4.2);
+  // Subtle damped 3D pointer tilt on stage cards
+  effects.registerTilt($('#boothCabinet'), 3.0);
+  effects.registerTilt($('#gridPreviewWrap'), 3.6);
 
   syncMuteButton();
 
@@ -244,7 +335,7 @@ export function renderStaticDecor() {
           document.body.classList.add('entered');
           setTimeout(() => {
             curtain.hidden = true;
-          }, 1050);
+          }, 1020);
         });
       });
     }
@@ -328,15 +419,22 @@ export function applyPreviewStyle(filterId, themeId) {
   if (cab) cab.dataset.theme = themeId;
 }
 
-export async function renderShareQr(url) {
-  const canvas = $('#qrCanvas');
+export async function renderQrGiftPass(url, { from = '', to = '' } = {}) {
+  const canvas = $('#qrCardCanvas');
   if (!canvas || !url || !CONFIG.features.qrCode) return;
   try {
-    const { renderQrToCanvas } = await import('./qr.js');
-    renderQrToCanvas(canvas, url, {
-      fg: CONFIG.palette.ink,
-      accent: CONFIG.palette.cranberry,
-      bg: CONFIG.palette.paper,
+    // Give Google Fonts a brief chance to settle without ever stalling rendering
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 450))]);
+    }
+    const { renderChristmasQrCard } = await import('./qr.js');
+    await renderChristmasQrCard(canvas, url, {
+      from,
+      to,
+      brand: CONFIG.brand,
+      hollySrc: CONFIG.assets3d.mistletoe,
+      heartSrc: CONFIG.assets3d.heartFull,
+      mascotSrc: CONFIG.assets3d.mascots.wave,
     });
   } catch (err) {
     console.warn('[qr]', err);
@@ -346,5 +444,5 @@ export async function renderShareQr(url) {
 export function popButtonSparkles(el) {
   if (!el) return;
   const r = el.getBoundingClientRect();
-  effects.burstSparkles(r.left + r.width / 2, r.top + r.height / 2, 18);
+  effects.burstSparkles(r.left + r.width / 2, r.top + r.height / 2, 16);
 }

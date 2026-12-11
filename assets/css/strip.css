@@ -1,6 +1,6 @@
 /* ==========================================================================
-   other half — Results Printing Booth, Ribbon Bow, 2x2 Grid Toggle,
-   Lightbox & Replay Modal
+   other half — Minimalist Christmas Results Printing Booth, Ribbon Bow,
+   2x2 Grid View, Lightbox & Replay Modal
    ========================================================================== */
 
 #results {
@@ -10,14 +10,14 @@
   display: grid;
   grid-template-columns: minmax(260px, 1fr) auto minmax(180px, 0.6fr);
   align-items: center;
-  gap: clamp(18px, 3.5vw, 56px);
-  padding: calc(64px + var(--safe-top)) calc(20px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  gap: clamp(20px, 3.5vw, 56px);
+  padding: calc(64px + var(--safe-top)) calc(22px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(22px + var(--safe-left));
   opacity: 0;
   transition: opacity 0.55s ease;
   background:
-    radial-gradient(circle at 20% 20%, rgba(255, 211, 220, 0.72), transparent 46%),
-    radial-gradient(circle at 84% 78%, rgba(191, 232, 210, 0.66), transparent 50%),
-    linear-gradient(155deg, #FFF7EA 0%, #FFF0F3 55%, #EEF9F2 100%);
+    radial-gradient(ellipse 56% 48% at 14% 16%, rgba(247, 213, 220, 0.34), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 86% 80%, rgba(207, 230, 219, 0.42), transparent 70%),
+    linear-gradient(168deg, #FDFBF7 0%, #FBF7F4 52%, #F6FAF7 100%);
   color: var(--ink);
   overflow-y: auto;
 }
@@ -38,8 +38,9 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(34px, 4.2vw, 56px);
-  line-height: 0.96;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
@@ -50,10 +51,10 @@
 .pnote {
   margin: 0;
   font-family: var(--font-hand);
-  font-size: 23px;
+  font-size: 22px;
   line-height: 1.2;
   color: var(--ink-soft);
-  min-height: 28px;
+  min-height: 26px;
 }
 
 .layout-switch {
@@ -61,35 +62,35 @@
   align-self: flex-start;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 253, 248, 0.9);
-  border: 2px solid rgba(59, 34, 48, 0.14);
+  background: var(--glass-strong);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
   gap: 4px;
 }
 
 .layout-switch button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   border: 0;
   border-radius: var(--radius-pill);
   padding: 6px 14px;
   background: transparent;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-soft);
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .layout-switch button:hover:not(.active) {
   color: var(--ink);
-  transform: translateY(-1px);
 }
 
 .layout-switch button.active {
   background: var(--pine);
   color: var(--paper);
-  box-shadow: 0 3px 8px rgba(31, 94, 75, 0.25);
+  box-shadow: 0 4px 12px rgba(22, 66, 52, 0.22);
 }
 
 .acts {
@@ -107,14 +108,13 @@
 }
 
 #shareNote {
-  font-family: var(--font-display);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--pine);
-  min-height: 20px;
+  min-height: 18px;
 }
 
-/* Cozy Christmas Printing Slot & Tray */
+/* Minimalist Velvet & Gold Printing Slot */
 .pair {
   position: relative;
   height: min(82dvh, calc(100dvh - 110px));
@@ -143,12 +143,11 @@
   height: 13cqh;
   border-radius: 2.2cqh;
   z-index: 2;
-  background:
-    linear-gradient(180deg, #FF6D63 0%, var(--candy-red) 48%, var(--cranberry) 100%);
-  border: 0.4cqh solid var(--paper);
+  background: linear-gradient(160deg, #C92732 0%, var(--cranberry) 60%, #7E131D 100%);
+  border: 0.35cqh solid var(--paper);
   box-shadow:
-    inset 0 0.25cqh 0 rgba(255, 255, 255, 0.5),
-    0 1.4cqh 2.6cqh rgba(59, 34, 48, 0.2);
+    inset 0 0.2cqh 0 rgba(255, 255, 255, 0.35),
+    0 1.4cqh 2.8cqh rgba(31, 24, 28, 0.16);
 }
 
 .slit {
@@ -156,47 +155,46 @@
   left: 50%;
   top: 6.7cqh;
   width: 38cqh;
-  height: 1.8cqh;
+  height: 1.7cqh;
   transform: translateX(-50%);
   border-radius: 1cqh;
-  background: linear-gradient(180deg, #1E0D14, #3B2230);
+  background: linear-gradient(180deg, #171014, #2B1F25);
   box-shadow:
     inset 0 0.3cqh 0.5cqh rgba(0, 0, 0, 0.8),
-    0 0.16cqh 0 rgba(255, 255, 255, 0.5);
+    0 0.14cqh 0 rgba(255, 255, 255, 0.42);
   transition: box-shadow 0.3s ease;
 }
 
 .printing .slit {
   box-shadow:
     inset 0 0.3cqh 0.5cqh rgba(0, 0, 0, 0.7),
-    0 0 1.6cqh 0.4cqh rgba(255, 201, 74, 0.85);
+    0 0 1.6cqh 0.4cqh rgba(212, 161, 56, 0.85);
 }
 
 .mark {
   position: absolute;
   left: 4.5cqh;
-  top: 2.4cqh;
+  top: 2.5cqh;
   font-family: var(--font-display);
-  font-size: 2.1cqh;
-  font-weight: 700;
+  font-size: 2.05cqh;
+  font-weight: 600;
   color: var(--cream);
-  text-shadow: 0 0.15cqh 0 rgba(59, 34, 48, 0.35);
 }
 
 .led {
   position: absolute;
   right: 4.8cqh;
   top: 3cqh;
-  width: 1.6cqh;
-  height: 1.6cqh;
+  width: 1.5cqh;
+  height: 1.5cqh;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #FFFDF8, var(--mint) 55%, var(--pine));
-  border: 0.2cqh solid var(--paper);
+  background: radial-gradient(circle at 35% 35%, #FFFFFF, var(--mint) 55%, var(--pine));
+  border: 0.18cqh solid var(--paper);
 }
 
 .printing .led {
-  background: radial-gradient(circle at 35% 35%, #FFFDF8, var(--gold) 55%, #E08F00);
-  box-shadow: 0 0 1.2cqh 0.45cqh rgba(255, 201, 74, 0.85);
+  background: radial-gradient(circle at 35% 35%, #FFFFFF, var(--gold) 55%, var(--gold-deep));
+  box-shadow: 0 0 1.2cqh 0.4cqh rgba(212, 161, 56, 0.85);
   animation: ledPulse 0.7s ease-in-out infinite;
 }
 
@@ -208,11 +206,11 @@
   position: absolute;
   top: 6cqh;
   bottom: 6cqh;
-  width: 1.6cqh;
+  width: 1.35cqh;
   z-index: 0;
   border-radius: 1cqh;
-  background: repeating-linear-gradient(-45deg, #FFFDF8 0 1.2cqh, var(--candy-red) 1.2cqh 2.4cqh);
-  box-shadow: 0.3cqh 0.8cqh 1.4cqh rgba(59, 34, 48, 0.14);
+  background: repeating-linear-gradient(-45deg, #FFFFFF 0 1.1cqh, var(--candy-red) 1.1cqh 2.2cqh);
+  box-shadow: 0.25cqh 0.7cqh 1.4cqh rgba(31, 24, 28, 0.12);
 }
 
 .rod.l { left: 3.4cqh; }
@@ -237,7 +235,7 @@
   transform-origin: 50% 100%;
   visibility: hidden;
   cursor: wait;
-  filter: drop-shadow(0 0.8cqh 1.4cqh rgba(59, 34, 48, 0.22));
+  filter: drop-shadow(0 0.8cqh 1.5cqh rgba(31, 24, 28, 0.2));
   transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
@@ -250,18 +248,18 @@
   translate: 0 -2.6cqh;
 }
 
-/* Festive Blender 3D Satin Ribbon Bow tying onto the printed strip! */
+/* Blender 3D Satin Ribbon Bow */
 .strip-bow {
   position: absolute;
   left: 50%;
   top: 30.5cqh;
   transform: translate(-50%, -50%) scale(0);
-  width: 17.5cqh;
+  width: 16.5cqh;
   height: auto;
   z-index: 5;
   pointer-events: none;
   opacity: 0;
-  filter: drop-shadow(0 0.8cqh 1.2cqh rgba(59, 34, 48, 0.28));
+  filter: drop-shadow(0 0.8cqh 1.2cqh rgba(31, 24, 28, 0.24));
 }
 
 .strip-bow.tied {
@@ -270,8 +268,8 @@
 
 @keyframes bowTie {
   0% { opacity: 0; transform: translate(-50%, -65%) scale(0.2) rotate(-18deg); }
-  65% { opacity: 1; transform: translate(-50%, -50%) scale(1.16) rotate(4deg); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  65% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(4deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
 }
 
 .tray-back {
@@ -282,7 +280,7 @@
   height: 9cqh;
   z-index: 1;
   border-radius: 1.5cqh 1.5cqh 0.8cqh 0.8cqh;
-  background: linear-gradient(180deg, #2B7A61, var(--pine-deep));
+  background: linear-gradient(180deg, #1E5443, var(--pine-deep));
 }
 
 .tray-front {
@@ -293,9 +291,9 @@
   height: 11cqh;
   z-index: 4;
   border-radius: 0.8cqh 0.8cqh 2.6cqh 2.6cqh;
-  background: linear-gradient(180deg, #2D7D64 0%, var(--pine) 55%, var(--pine-deep) 100%);
-  border: 0.35cqh solid var(--paper);
-  box-shadow: 0 0.8cqh 1.8cqh rgba(59, 34, 48, 0.18);
+  background: linear-gradient(180deg, #215B48 0%, var(--pine) 58%, var(--pine-deep) 100%);
+  border: 0.32cqh solid var(--paper);
+  box-shadow: 0 0.8cqh 1.8cqh rgba(31, 24, 28, 0.16);
 }
 
 .base {
@@ -303,15 +301,15 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2.8cqh;
-  border-radius: 1.4cqh;
+  height: 2.6cqh;
+  border-radius: 1.3cqh;
   z-index: 4;
-  background: linear-gradient(180deg, #FFE188, var(--gold));
-  border: 0.25cqh solid var(--paper);
-  box-shadow: 0 1cqh 2cqh rgba(59, 34, 48, 0.2);
+  background: linear-gradient(180deg, #E8C46D, var(--gold));
+  border: 0.22cqh solid var(--paper);
+  box-shadow: 0 1cqh 2cqh rgba(31, 24, 28, 0.16);
 }
 
-/* 2x2 Grid Card Preview inside Results with 3D tilt */
+/* 2x2 Grid Card Preview */
 .grid-preview-wrap {
   display: flex;
   align-items: center;
@@ -328,7 +326,7 @@
 .replay-title {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 #gridPreviewCanvas {
@@ -337,12 +335,12 @@
   max-height: min(72dvh, 540px);
   border-radius: 22px;
   cursor: zoom-in;
-  box-shadow: 0 18px 34px rgba(59, 34, 48, 0.22);
+  box-shadow: var(--shadow-elevated);
   transition: transform 0.24s ease;
 }
 
 #gridPreviewCanvas:hover {
-  transform: scale(1.02);
+  transform: scale(1.015);
 }
 
 /* Lightbox & Replay Modals */
@@ -355,8 +353,8 @@
   justify-content: center;
   gap: 24px;
   padding: 20px;
-  background: rgba(59, 34, 48, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(31, 24, 28, 0.72);
+  backdrop-filter: blur(10px);
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -371,10 +369,10 @@
   width: auto;
   height: auto;
   border-radius: 18px;
-  box-shadow: 0 24px 48px rgba(20, 8, 15, 0.45);
+  box-shadow: 0 24px 56px rgba(15, 8, 12, 0.45);
   cursor: zoom-out;
-  transform: scale(0.92);
-  transition: transform 0.3s cubic-bezier(0.2, 1.25, 0.4, 1);
+  transform: scale(0.94);
+  transition: transform 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
 }
 
 .modal-backdrop.show #lightC {
@@ -389,12 +387,12 @@
 
 .replay-box {
   background: var(--paper);
-  border: 4px solid var(--paper);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 18px;
+  padding: 20px;
   max-width: min(92vw, 560px);
   width: 100%;
-  box-shadow: 0 24px 48px rgba(20, 8, 15, 0.42);
+  box-shadow: 0 28px 64px rgba(15, 8, 12, 0.42);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -404,7 +402,7 @@
 .replay-box h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 19px;
   color: var(--ink);
 }
 
@@ -412,8 +410,8 @@
   width: 100%;
   aspect-ratio: 2 / 1;
   border-radius: 14px;
-  background: #23161D;
-  box-shadow: 0 8px 18px rgba(59, 34, 48, 0.16);
+  background: #1B1418;
+  box-shadow: 0 8px 20px rgba(31, 24, 28, 0.14);
 }
 
 .replay-caption {

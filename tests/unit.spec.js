@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import CONFIG from '../config.js';
 import { beatPulseAt, beatsToTimestamps, resolveSchedule, shotProgress } from '../assets/js/beats.js';
 import { createQrMatrix } from '../assets/js/qr.js';
 import {
@@ -284,13 +285,28 @@ test('api/booth rate limiter blocks burst abuse with 429 and Retry-After', async
    4. Local QR Generator Sanity Test
    ============================================================================ */
 
-test('createQrMatrix generates valid square QR matrix for booth share URLs', () => {
-  const sampleUrl = `https://otherhalf.christmas/?b=${generateBoothId()}`;
+test('createQrMatrix generates valid ECC-H square QR matrix for booth share URLs', () => {
+  const sampleUrl = `https://christmas-half.vercel.app/?b=${generateBoothId()}`;
   const qr = createQrMatrix(sampleUrl);
+  assert.equal(qr.ecc, 'H');
   assert.equal(qr.size, qr.version * 4 + 17);
   assert.equal(qr.grid.length, qr.size);
   assert.equal(qr.grid[0].length, qr.size);
   // Top-left finder corner must be dark (1)
   assert.equal(qr.grid[0][0], 1);
   assert.equal(qr.grid[6][6], 1);
+});
+
+test('CONFIG chorus audio and word-timed side lyrics timeline are strictly ascending', () => {
+  assert.equal(CONFIG.music.audioSrc, 'assets/audio/song.m4a');
+  assert.equal(CONFIG.lyricsTimeline.length, 4);
+  let prev = -1;
+  for (const line of CONFIG.lyricsTimeline) {
+    assert.ok(line.words.length >= 5, 'Each chorus line should have word timestamps');
+    assert.ok(line.start >= prev, 'Line starts must not go backwards');
+    for (const word of line.words) {
+      assert.ok(word.t >= prev, `Word "${word.w}" timestamp must ascend`);
+      prev = word.t;
+    }
+  }
 });

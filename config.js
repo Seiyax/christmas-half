@@ -1,32 +1,34 @@
 /**
  * other half — Central Configuration
  * ===================================
- * Edit this file to retheme the booth, swap the song, adjust beats/BPM,
- * change captions, toggle features, or tune backend settings — without
- * touching any application logic.
+ * Minimalist Christmas Edition:
+ *   - Plays the uploaded chorus ("Last Christmas, I gave you my heart...")
+ *     from `assets/audio/song.m4a` synced to animated side lyrics
+ *   - QR-only cute Christmas Gift Pass sharing (downloadable & shareable PNG)
+ *   - Blender 5.3 Cycles 3D porcelain & champagne-gold assets
  */
 
 export const CONFIG = {
   /* ---- Brand & SEO ---- */
   brand: 'other half',
-  tagline: 'a cozy holiday photo booth for two',
-  pageTitle: 'other half — holiday photo booth for two',
-  waitingDoneTitle: '✨ your strip is ready! · other half',
+  tagline: 'minimalist christmas photo booth for two',
+  pageTitle: 'other half — christmas photo booth for two',
+  waitingDoneTitle: 'your christmas strip is ready · other half',
 
-  /* ---- Palette (applied as CSS custom properties on :root) ---- */
+  /* ---- Minimalist Luxury Christmas Palette (WCAG AA verified) ---- */
   palette: {
-    candyRed: '#E8453C',
-    cranberry: '#B5242F',
-    pine: '#1F5E4B',
-    pineDeep: '#154436',
-    mint: '#BFE8D2',
-    blush: '#FFD3DC',
-    cream: '#FFF6E8',
-    paper: '#FFFDF8',
-    gold: '#FFC94A',
-    goldDeep: '#C98A00',
-    ink: '#3B2230',
-    inkSoft: '#634353',
+    candyRed: '#C92732',
+    cranberry: '#9E1B26',
+    pine: '#164234',
+    pineDeep: '#0E2E24',
+    mint: '#CFE6DB',
+    blush: '#F7D5DC',
+    cream: '#FDFBF7',
+    paper: '#FFFFFF',
+    gold: '#D4A138',
+    goldDeep: '#9D7218',
+    ink: '#1F181C',
+    inkSoft: '#6B5C63',
   },
 
   /* ---- Blender 5.3 Cycles 3D Asset Manifest ---- */
@@ -53,7 +55,10 @@ export const CONFIG = {
     },
     icons: {
       camera: 'assets/img/3d/ico-camera.png',
-      envelope: 'assets/img/3d/ico-envelope.png',
+      qr: 'assets/img/3d/ico-qr.png',
+      download: 'assets/img/3d/ico-download.png',
+      share: 'assets/img/3d/ico-share.png',
+      music: 'assets/img/3d/ico-music.png',
       gift: 'assets/img/3d/ico-gift.png',
       bell: 'assets/img/3d/ico-bell.png',
       bellMute: 'assets/img/3d/ico-bell-mute.png',
@@ -64,7 +69,7 @@ export const CONFIG = {
     },
   },
 
-  /* ---- Photo & Strip Geometry (matches original 720x720 / 1080x1920 spec) ---- */
+  /* ---- Photo & Strip Geometry ---- */
   geometry: {
     shotsCount: 4,
     halfWidth: 720,
@@ -75,34 +80,92 @@ export const CONFIG = {
     gridSize: 1440,
   },
 
-  /* ---- Song, Beats & Captions ---- */
+  /* ---- Uploaded Chorus Audio, Beat Timings & Word-Timed Side Lyrics ---- */
   music: {
-    bpm: 112,
-    offsetSec: 0.25,
-    shotBeats: [6, 13, 20, 27],
-    endBeat: 29,
-    shotsOverride: null, // e.g. [3.35, 7.8, 13.1, 16.7]
-    endOverride: null,   // e.g. 16.9
-    audioSrc: '',        // Swap to 'assets/audio/song.m4a' after adding your own licensed track
-    useSynthJingle: true,
-    countdownStepMs: 780,
+    bpm: 108,
+    offsetSec: 0.45,
+    shotBeats: [7, 15, 23, 30],
+    endBeat: 31,
+    // Exact beat timestamps aligned to assets/audio/song.m4a (0:17.6–0:35.7 chorus clip)
+    shotsOverride: [4.15, 8.75, 13.35, 17.15],
+    endOverride: 17.85,
+    audioSrc: 'assets/audio/song.m4a',
+    useSynthJingle: true, // Graceful fallback if browser blocks external audio
+    countdownStepMs: 760,
   },
 
   captions: [
-    'half a heart across the snow',
-    'reach right in & hold the glow',
-    'cozy smiles under the lights',
-    'wrapped together for the night',
+    'Last Christmas, I gave you my heart',
+    'But the very next day, you gave it away',
+    'This year, to save me from tears',
+    "I'll give it to someone special",
   ],
 
-  /* ---- Heart Moment Settings (compatible with original constants) ---- */
+  // Word-by-word timestamps (seconds from start of song.m4a) for animated side lyrics!
+  lyricsTimeline: [
+    {
+      start: 0.35,
+      end: 4.35,
+      words: [
+        { t: 0.45, w: 'Last' },
+        { t: 1.05, w: 'Christmas,' },
+        { t: 1.92, w: 'I' },
+        { t: 2.24, w: 'gave' },
+        { t: 2.64, w: 'you' },
+        { t: 3.02, w: 'my' },
+        { t: 3.35, w: 'heart' },
+      ],
+    },
+    {
+      start: 4.35,
+      end: 9.05,
+      words: [
+        { t: 4.45, w: 'But' },
+        { t: 4.74, w: 'the' },
+        { t: 5.08, w: 'very' },
+        { t: 5.62, w: 'next' },
+        { t: 6.18, w: 'day,' },
+        { t: 7.02, w: 'you' },
+        { t: 7.36, w: 'gave' },
+        { t: 7.72, w: 'it' },
+        { t: 8.05, w: 'away' },
+      ],
+    },
+    {
+      start: 9.15,
+      end: 13.55,
+      words: [
+        { t: 9.3, w: 'This' },
+        { t: 9.92, w: 'year,' },
+        { t: 11.12, w: 'to' },
+        { t: 11.42, w: 'save' },
+        { t: 11.82, w: 'me' },
+        { t: 12.18, w: 'from' },
+        { t: 12.58, w: 'tears' },
+      ],
+    },
+    {
+      start: 13.55,
+      end: 17.85,
+      words: [
+        { t: 13.68, w: "I'll" },
+        { t: 14.04, w: 'give' },
+        { t: 14.38, w: 'it' },
+        { t: 14.68, w: 'to' },
+        { t: 15.04, w: 'someone' },
+        { t: 16.02, w: 'special' },
+      ],
+    },
+  ],
+
+  /* ---- Heart Moment Settings ---- */
   heart: {
-    src: '',                // Optional override: custom MP4 path; empty = Blender 3D folding heart!
+    src: '',
     frameIndex: 0,
     y: 0.6,
     size: 0.3,
     showGuide: true,
-    needsHands: false,      // Default forgiving mode; set true for lazy-loaded MediaPipe hand verification
+    needsHands: false,
     stillAt: 0,
     keySoft: [12, 45],
     mediapipeVersion: '0.10.35',
@@ -116,68 +179,68 @@ export const CONFIG = {
       label: 'Classic B&W',
       icon3d: 'assets/img/3d/ico-film-bw.png',
       previewCss: 'grayscale(1) contrast(1.18) brightness(0.94)',
-      description: 'timeless matte silver booth film',
+      description: 'timeless silver booth film',
     },
     {
       id: 'warm',
-      label: 'Warm Film',
+      label: 'Warm',
       icon3d: 'assets/img/3d/ico-film-warm.png',
-      previewCss: 'sepia(0.28) saturate(1.18) contrast(1.06) brightness(1.02)',
-      description: 'golden cocoa & fireplace glow',
+      previewCss: 'sepia(0.24) saturate(1.14) contrast(1.06) brightness(1.02)',
+      description: 'candlelit winter warmth',
     },
     {
       id: 'rosy',
       label: 'Rosy',
       icon3d: 'assets/img/3d/ico-film-rosy.png',
-      previewCss: 'sepia(0.14) hue-rotate(-14deg) saturate(1.22) brightness(1.04)',
-      description: 'blush cheeks & candy warmth',
+      previewCss: 'sepia(0.12) hue-rotate(-12deg) saturate(1.18) brightness(1.04)',
+      description: 'soft rose winter glow',
     },
     {
       id: 'snowy',
-      label: 'Snowy Cool',
+      label: 'Snowy',
       icon3d: 'assets/img/3d/ico-film-snowy.png',
       previewCss: 'saturate(0.88) hue-rotate(10deg) contrast(1.08) brightness(1.05)',
-      description: 'crisp winter twilight tint',
+      description: 'crisp snow twilight',
     },
   ],
-  defaultFilter: 'warm',
+  defaultFilter: 'bw',
 
   /* ---- Strip Frame Themes ---- */
   themes: [
     {
       id: 'snowflakes',
-      label: 'Snowflakes',
+      label: 'Frost',
       icon3d: 'assets/img/3d/ico-film-snowy.png',
-      paperBg: '#FFFDF8',
+      paperBg: '#FFFFFF',
       accent: '#2D6B82',
-      accentSoft: '#CFEBF5',
+      accentSoft: '#E3F2F8',
       borderStyle: 'scalloped',
     },
     {
       id: 'holly',
-      label: 'Holly & Berries',
+      label: 'Holly',
       icon3d: 'assets/img/3d/ico-theme-holly.png',
-      paperBg: '#FFF9F0',
-      accent: '#1F5E4B',
-      accentSoft: '#E8453C',
+      paperBg: '#FDFBF7',
+      accent: '#164234',
+      accentSoft: '#B8202B',
       borderStyle: 'torn',
     },
     {
       id: 'candycane',
-      label: 'Candy Cane',
+      label: 'Peppermint',
       icon3d: 'assets/img/3d/ico-theme-candy.png',
-      paperBg: '#FFFDFB',
-      accent: '#E8453C',
-      accentSoft: '#FFD3DC',
+      paperBg: '#FFFFFF',
+      accent: '#C92732',
+      accentSoft: '#FADCE1',
       borderStyle: 'candy',
     },
     {
       id: 'gingerbread',
-      label: 'Gingerbread',
+      label: 'Ginger',
       icon3d: 'assets/img/3d/ico-theme-ginger.png',
-      paperBg: '#F9EBD8',
-      accent: '#9C5A2B',
-      accentSoft: '#FFFDF8',
+      paperBg: '#F8EFE3',
+      accent: '#8D5229',
+      accentSoft: '#FFFFFF',
       borderStyle: 'stitched',
     },
   ],
@@ -207,46 +270,46 @@ export const CONFIG = {
     maxNameLength: 20,
   },
 
-  /* ---- Centralized UI Microcopy (warm, playful, lowercase) ---- */
+  /* ---- Minimalist Holiday Microcopy ---- */
   strings: {
-    privacyNote: 'private by default · photos auto-delete after 24h once finished (or 7 days if unopened) · never tracked or shared.',
+    privacyNote: 'private by default · auto-deletes 24h after completion (or 7 days unopened).',
     demoBanner: 'demo mode · photos stay in this browser only',
-    offlineBanner: 'you look offline — we kept your photos safe, reconnect to send!',
+    offlineBanner: 'you look offline — your photos are safe, reconnect to send.',
 
     onboarding: [
-      { iconKey: 'camera', title: 'take your half', desc: '4 poses on the holiday beat' },
-      { iconKey: 'envelope', title: 'send the link', desc: 'wrap & text it to your person' },
-      { iconKey: 'gift', title: 'unwrap together', desc: 'they finish it & your strip prints' },
+      { iconKey: 'camera', title: 'take your half' },
+      { iconKey: 'qr', title: 'share christmas qr' },
+      { iconKey: 'gift', title: 'unwrap strip' },
     ],
 
     emptyLeft: 'your half',
     emptyRightHost: 'their half',
-    emptyRightGuest: 'you go here ✨',
+    emptyRightGuest: 'you go here',
 
     views: {
       start: {
-        title: ['4 poses', '1 jingle', '2 cozy halves'],
-        sub: 'snap your side of 4 holiday photos to the beat, then send the link. your person finishes every pose from wherever they are.',
+        title: ['4 poses.', '1 christmas song.', '2 halves.'],
+        sub: 'take your half of 4 photos to the chorus, share your christmas qr card, and your person finishes every pose from anywhere.',
       },
       shooting: {
-        title: ['strike a', 'cozy pose'],
+        title: ['sing & pose', 'on the beat'],
         sub: '',
       },
       saving: {
         title: ['wrapping', 'your half'],
-        sub: 'tying a little bow around your 4 poses…',
+        sub: 'creating your private christmas qr pass…',
       },
       ready: {
-        title: ['your half', 'is wrapped'],
-        sub: 'send this gift link to your person. they’ll see your half appear on each beat and complete the photo.',
+        title: ['your qr pass', 'is ready'],
+        sub: 'share or download this christmas qr card. when your person scans it, they’ll finish each pose to the same chorus.',
       },
       waiting: {
-        title: ['waiting for them', 'to unwrap it'],
-        sub: 'your strip prints right here as soon as they finish. you can leave this tab open or reopen the same link later.',
+        title: ['waiting for them', 'to scan'],
+        sub: 'keep this tab open — your gift unwraps and prints automatically as soon as they finish.',
       },
       gstart: {
-        title: ['a half-gift', 'is waiting'],
-        sub: 'your person already snapped their side of 4 photos. each half pops in on the beat — line up & finish the pose!',
+        title: ['your half', 'is waiting'],
+        sub: 'your person already snapped their side of 4 photos. each half appears on the beat — line up & finish the pose.',
       },
       gsaving: {
         title: ['printing', 'your strip'],
@@ -254,60 +317,57 @@ export const CONFIG = {
       },
       loading: {
         title: ['unwrapping', 'their half'],
-        sub: 'peeking inside the holiday booth…',
+        sub: 'opening your holiday booth…',
       },
       missing: {
-        title: ['this gift', 'melted away'],
-        sub: 'this link has expired or doesn’t exist anymore. ask your person to send a fresh booth, or start your own!',
+        title: ['this gift', 'has expired'],
+        sub: 'this qr pass is no longer available. ask for a new one or start your own booth.',
       },
       error: {
-        title: ['ribbon got', 'tangled'],
-        sub: 'your photos are still safe right here — check your connection and tap retry.',
+        title: ['couldn’t wrap', 'just yet'],
+        sub: 'your 4 photos are safely kept right here — check your connection and tap retry.',
       },
     },
 
     buttons: {
-      startHost: 'step inside',
-      startGuest: 'finish the poses',
-      copyLink: 'copy link',
-      copied: 'copied!',
-      shareLink: 'send gift link',
-      resendLink: 'send link again',
-      showQr: 'qr code',
+      startHost: 'start booth',
+      startGuest: 'finish poses',
+      shareQr: 'share qr',
+      downloadQr: 'download qr',
       retake: 'retake',
       retryUpload: 'retry sending',
-      startOwn: 'make your own',
+      startOwn: 'start your own',
       shareStrip: 'share strip',
       saveStrip: 'save png',
       replay: 'replay',
       layoutStrip: 'strip',
       layoutGrid: '2×2 grid',
-      retryCamera: 'try camera again',
-      soundOn: 'sound on',
+      retryCamera: 'try again',
+      soundOn: 'sound',
       soundOff: 'muted',
     },
 
     hints: {
-      camStarting: 'warming up the booth camera…',
-      camReady: 'looking cozy! ready when you are.',
-      camDim: 'a little dim — face a window or lamp for extra sparkle',
-      camBright: 'nice & bright! you’re glowing',
-      camDenied: 'camera access was blocked. allow camera permission in your browser bar, then tap try again.',
-      camNotFound: 'no camera found on this device. plug one in or open this link on your phone!',
-      camInUse: 'another app is using your camera. close it and tap try again.',
-      camGeneric: 'couldn’t open the camera. tap try again or refresh the page.',
-      audioFallback: 'playing on silent visual beats — watch the lights & bar!',
-      openingSlow: 'opening their half across the snow…',
-      uploading: 'sending your 4 cozy halves…',
-      uploadFailed: 'couldn’t reach the booth — your photos are safe, tap retry.',
-      alreadyFinished: 'someone already unwrapped and finished this booth!',
-      copiedToast: 'gift link copied! send it over',
-      savedToast: 'saved your holiday strip!',
-      printPrinting: 'printing your strip from the booth…',
-      printDone: 'tap the strip to zoom in & admire it',
-      guestNotSent: 'your strip printed here, but didn’t reach your person yet — tap retry sending!',
-      guestResent: 'sent! their gift is unwrapping now',
-      tabPaused: 'welcome back! paused while you were away.',
+      camStarting: 'starting camera…',
+      camReady: 'camera ready',
+      camDim: 'a little dim — face a window or lamp',
+      camBright: 'looking bright & clear',
+      camDenied: 'camera permission was blocked — allow access and tap try again.',
+      camNotFound: 'no camera found on this device.',
+      camInUse: 'camera is in use by another app — close it and tap try again.',
+      camGeneric: 'couldn’t open camera — tap try again.',
+      audioFallback: 'playing on silent visual beats — follow the lyrics on the side.',
+      openingSlow: 'opening their half…',
+      uploading: 'wrapping your 4 halves…',
+      uploadFailed: 'connection hiccup — your photos are safe, tap retry.',
+      alreadyFinished: 'someone already finished this booth.',
+      qrSharedToast: 'christmas qr pass ready to send!',
+      qrSavedToast: 'saved christmas qr card!',
+      savedToast: 'saved your christmas strip!',
+      printPrinting: 'printing your strip…',
+      printDone: 'tap the strip to zoom in',
+      guestNotSent: 'strip printed here, but didn’t reach your person yet — tap retry.',
+      guestResent: 'sent! their gift is unwrapping now.',
     },
   },
 };

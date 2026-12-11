@@ -1,37 +1,43 @@
 /* ==========================================================================
-   other half — Design Tokens (synced from config.js on boot)
-   Cozy Kawaii Christmas Scrapbook Palette (WCAG AA contrast verified)
+   other half — Minimalist Luxury Christmas Editorial Tokens
+   Warm Porcelain Ivory, Deep Evergreen Pine, Velvet Crimson & Champagne Gold
    ========================================================================== */
 
 :root {
-  --candy-red: #E8453C;
-  --cranberry: #B5242F;
-  --cranberry-dark: #8E1A23;
-  --pine: #1F5E4B;
-  --pine-deep: #154436;
-  --mint: #BFE8D2;
-  --mint-soft: #E5F6EC;
-  --blush: #FFD3DC;
-  --blush-soft: #FFEAF0;
-  --cream: #FFF6E8;
-  --paper: #FFFDF8;
-  --gold: #FFC94A;
-  --gold-deep: #B57A00;
-  --ink: #3B2230;
-  --ink-soft: #634353;
+  --candy-red: #C92732;
+  --cranberry: #9E1B26;
+  --cranberry-dark: #7A121B;
+  --pine: #164234;
+  --pine-deep: #0E2E24;
+  --mint: #CFE6DB;
+  --mint-soft: #EEF6F1;
+  --blush: #F7D5DC;
+  --blush-soft: #FDF2F4;
+  --cream: #FDFBF7;
+  --paper: #FFFFFF;
+  --gold: #D4A138;
+  --gold-deep: #9D7218;
+  --ink: #1F181C;
+  --ink-soft: #6B5C63;
 
-  --font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
-  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive, sans-serif;
-  --font-body: "Nunito", "Fredoka", ui-rounded, system-ui, -apple-system, sans-serif;
+  --border-subtle: rgba(31, 24, 28, 0.085);
+  --border-strong: rgba(31, 24, 28, 0.14);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+
+  --font-display: "Fredoka", "Plus Jakarta Sans", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", cursive, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
   --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 10px 26px rgba(59, 34, 48, 0.11), 0 2px 6px rgba(59, 34, 48, 0.08);
-  --shadow-pill: 0 5px 0 rgba(59, 34, 48, 0.18), 0 8px 18px rgba(59, 34, 48, 0.14);
-  --shadow-sticker: drop-shadow(0 8px 14px rgba(59, 34, 48, 0.16)) drop-shadow(0 2px 3px rgba(59, 34, 48, 0.14));
+  --shadow-xs: 0 2px 8px rgba(31, 24, 28, 0.05);
+  --shadow-soft: 0 14px 36px rgba(31, 24, 28, 0.075), 0 2px 8px rgba(31, 24, 28, 0.04);
+  --shadow-elevated: 0 22px 54px rgba(31, 24, 28, 0.11), 0 4px 12px rgba(31, 24, 28, 0.05);
+  --shadow-sticker: drop-shadow(0 12px 22px rgba(31, 24, 28, 0.12));
 
   --beat-pulse: 0;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -58,26 +64,13 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background:
-    radial-gradient(circle at 14% 18%, rgba(255, 211, 220, 0.72), transparent 44%),
-    radial-gradient(circle at 86% 22%, rgba(191, 232, 210, 0.65), transparent 46%),
-    radial-gradient(circle at 52% 92%, rgba(255, 201, 74, 0.25), transparent 48%),
-    linear-gradient(160deg, #FFF7EA 0%, #FFEFF2 52%, #EEF9F2 100%);
+    radial-gradient(ellipse 56% 48% at 12% 14%, rgba(247, 213, 220, 0.34), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 88% 18%, rgba(207, 230, 219, 0.42), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 50% 96%, rgba(212, 161, 56, 0.14), transparent 72%),
+    linear-gradient(168deg, #FDFBF7 0%, #FBF7F4 52%, #F6FAF7 100%);
   background-attachment: fixed;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Subtle handmade felt dot texture (pure CSS, zero remote images) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.34;
-  background-image: radial-gradient(rgba(99, 67, 83, 0.13) 1px, transparent 1px);
-  background-size: 18px 18px;
 }
 
 button,
@@ -93,7 +86,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--pine);
+  outline: 2.5px solid var(--pine);
   outline-offset: 3px;
 }
 

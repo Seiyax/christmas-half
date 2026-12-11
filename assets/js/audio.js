@@ -40,6 +40,8 @@ class SoundEngine {
     this.muted = this._loadMute();
     this.audioEl = null;
     this.audioReady = false;
+    this.audioError = false;
+    this._fadeTimer = 0;
 
     // Playback clock state (works identically for audio file, synth jingle, or silent timer fallback)
     this.mode = 'idle'; // 'idle' | 'file' | 'synth' | 'timer'
@@ -118,64 +120,99 @@ class SoundEngine {
   }
 
   /**
-   * Prepares optional external `<audio>` element only when CONFIG.music.audioSrc is non-empty.
+   * Prepares optional external `<audio>` element when CONFIG.music.audioSrc is non-empty.
    */
   initExternalAudio(audioEl) {
     this.audioEl = audioEl;
     this.audioReady = false;
+    this.audioError = false;
     const src = (CONFIG.music.audioSrc || '').trim();
     if (!audioEl || !src) return;
 
     audioEl.muted = this.muted;
-    audioEl.volume = Math.min(1, CONFIG.features.maxVolume * 2.2);
-    audioEl.addEventListener(
-      'canplay',
-      () => {
-        this.audioReady = true;
-      },
-      { once: true }
-    );
+    audioEl.volume = 0.78;
+    const markReady = () => {
+      this.audioReady = true;
+      this.audioError = false;
+    };
+    audioEl.addEventListener('canplay', markReady);
+    audioEl.addEventListener('canplaythrough', markReady);
+    audioEl.addEventListener('loadeddata', markReady);
     audioEl.addEventListener('error', () => {
       this.audioReady = false;
+      this.audioError = true;
     });
     audioEl.src = src;
     audioEl.load();
   }
 
+  /**
+   * Unlocks HTML5 `<audio>` playback silently during the user's tap on "start booth"
+   * so iOS Safari / Android Chrome allow the chorus to start automatically after 3-2-1.
+   */
   primeExternalAudio() {
-    if (!this.audioEl || !this.audioEl.src) return;
+    if (!this.audioEl || !this.audioEl.src || this.audioError) return;
     try {
+      clearInterval(this._fadeTimer);
+      this._fadeTimer = 0;
+      const prevMuted = this.muted;
+      this.audioEl.muted = true;
+      this.audioEl.volume = 0.78;
       const p = this.audioEl.play();
       if (p && p.then) {
         p.then(() => {
+          if (this.mode !== 'idle') return;
           this.audioEl.pause();
           this.audioEl.currentTime = 0;
-        }).catch(() => {});
+          this.audioEl.muted = this.muted;
+          this.audioReady = true;
+        }).catch(() => {
+          if (this.mode === 'idle') this.audioEl.muted = this.muted;
+        });
       }
     } catch {}
   }
 
-  /* ---------- Music Transport (File -> Web Audio Synth -> Silent Timer fallback) ---------- */
+  /* ---------- Music Transport (Uploaded Song -> Web Audio Synth -> Silent Timer fallback) ---------- */
 
   async startMusic(schedule) {
-    this.stopMusic();
+    this.stopMusic({ fadeMs: 0 });
     this.schedule = schedule;
     this.durationSec = schedule.end + 0.5;
     this.pausedElapsedSec = 0;
     this.paused = false;
 
-    // 1. Try external licensed audio file if configured & ready
-    if (this.audioEl && this.audioEl.src && this.audioReady) {
-      try {
-        this.audioEl.currentTime = 0;
-        this.audioEl.muted = this.muted;
-        await this.audioEl.play();
-        this.mode = 'file';
-        this.playing = true;
-        this.startPerfMs = performance.now();
-        return { mode: 'file', fallback: false };
-      } catch {
-        // Fall through to Web Audio synth or visual beat timer
+    const isFast = schedule.end < 4;
+
+    // 1. Play the uploaded Christmas chorus (`assets/audio/song.m4a`) whenever available
+    if (!isFast && this.audioEl && this.audioEl.src && !this.audioError) {
+      // Wait briefly if audio is still finishing its initial buffer
+      if (!this.audioReady && this.audioEl.readyState < 2) {
+        await new Promise((resolve) => {
+          const done = () => {
+            this.audioEl.removeEventListener('canplay', done);
+            this.audioEl.removeEventListener('error', done);
+            resolve();
+          };
+          this.audioEl.addEventListener('canplay', done, { once: true });
+          this.audioEl.addEventListener('error', done, { once: true });
+          setTimeout(done, 750);
+        });
+      }
+
+      if (!this.audioError) {
+        try {
+          this.audioEl.currentTime = 0;
+          this.audioEl.volume = 0.78;
+          this.audioEl.muted = this.muted;
+          await this.audioEl.play();
+          this.mode = 'file';
+          this.playing = true;
+          this.startPerfMs = performance.now();
+          return { mode: 'file', fallback: false };
+        } catch {
+          // Fall through gracefully to synth / visual beat timer
+        }
       }
     }
 
@@ -307,17 +344,43 @@ class SoundEngine {
     }
   }
 
-  stopMusic() {
+  stopMusic({ fadeMs = 0 } = {}) {
+    clearInterval(this._fadeTimer);
+    this._fadeTimer = 0;
     this.playing = false;
     this.paused = false;
     this.mode = 'idle';
     this.pausedElapsedSec = 0;
     this._clearSynthTimers();
     if (this.audioEl) {
-      try {
-        this.audioEl.pause();
-        this.audioEl.currentTime = 0;
-      } catch {}
+      const el = this.audioEl;
+      if (fadeMs > 0 && !el.paused && !this.muted) {
+        const startVol = el.volume;
+        const steps = 10;
+        let step = 0;
+        this._fadeTimer = setInterval(() => {
+          step++;
+          const nextVol = Math.max(0, startVol * (1 - step / steps));
+          try {
+            el.volume = nextVol;
+          } catch {}
+          if (step >= steps) {
+            clearInterval(this._fadeTimer);
+            this._fadeTimer = 0;
+            try {
+              el.pause();
+              el.currentTime = 0;
+              el.volume = 0.78;
+            } catch {}
+          }
+        }, Math.max(16, Math.round(fadeMs / steps)));
+      } else {
+        try {
+          el.pause();
+          el.currentTime = 0;
+          el.volume = 0.78;
+        } catch {}
+      }
     }
   }
 

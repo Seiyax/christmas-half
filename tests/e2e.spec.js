@@ -1,25 +1,28 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('other half — Cozy Christmas Booth E2E', () => {
-  test('full host -> share link -> guest -> heart -> printed strip & 2x2 grid flow', async ({ browser }) => {
+test.describe('other half — Minimalist Christmas Booth E2E', () => {
+  test('full host -> animated side lyrics -> QR-only pass -> guest scan -> printed strip & 2x2 grid', async ({ browser }) => {
     const hostErrors = [];
     const guestErrors = [];
 
-    // Context 1: Host device
+    // Context 1: Host device (Desktop 1280x820)
     const hostCtx = await browser.newContext({
       viewport: { width: 1280, height: 820 },
-      permissions: ['camera', 'clipboard-read', 'clipboard-write'],
+      permissions: ['camera'],
+      acceptDownloads: true,
     });
     const hostPage = await hostCtx.newPage();
     hostPage.on('pageerror', (e) => hostErrors.push(e.message));
 
     await hostPage.goto('/?fast=1');
 
-    // Verify onboarding + pre-shoot setup UI + live API detection (not demo mode)
+    // Verify minimalist onboarding + no legacy link UI anywhere in DOM + live API detected
     await expect(hostPage.locator('#onboarding .step-card')).toHaveCount(3);
     await expect(hostPage.locator('#demoBanner')).toBeHidden();
+    await expect(hostPage.locator('#linkTxt')).toHaveCount(0);
+    await expect(hostPage.locator('#copyLinkBtn')).toHaveCount(0);
 
-    // Pick Rosy film look + Candy Cane strip theme + names
+    // Pick Rosy film look + Peppermint strip theme + optional names
     await hostPage.locator('[data-filter="rosy"]').click();
     await hostPage.locator('[data-theme="candycane"]').click();
     await expect(hostPage.locator('#bstrip')).toHaveAttribute('data-theme', 'candycane');
@@ -29,33 +32,53 @@ test.describe('other half — Cozy Christmas Booth E2E', () => {
     // Wait for fake camera preview to activate
     await expect(hostPage.locator('#halfL')).toHaveClass(/live/);
 
-    // Host shoots 4 halves on the beat
+    // Host shoots 4 halves to the chorus -> Animated Side Lyrics appear strictly BESIDE photobooth!
     await hostPage.click('#startBtn');
-    await expect(hostPage.locator('#cueWrap')).toBeVisible();
+    await expect(hostPage.locator('#lyricsStage')).toBeVisible();
+    await expect(hostPage.locator('#lyricsList .lyric-line')).toHaveCount(4);
 
-    // Wait for upload to complete and share card to appear
+    // Assert Animated Lyrics sit cleanly to the right of the photobooth with ZERO overlap!
+    const [boothBox, lyricsBox] = await Promise.all([
+      hostPage.locator('#boothCabinet').boundingBox(),
+      hostPage.locator('#lyricsStage').boundingBox(),
+    ]);
+    expect(boothBox).not.toBeNull();
+    expect(lyricsBox).not.toBeNull();
+    expect(lyricsBox.x).toBeGreaterThanOrEqual(boothBox.x + boothBox.width - 2);
+
+    // Wait for upload to complete -> Cute Christmas QR Pass + Waiting 3D Gift Box appear!
     await expect(hostPage.locator('#shareCard')).toBeVisible({ timeout: 20_000 });
-    const shareLink = (await hostPage.locator('#linkTxt').textContent()).trim();
-    expect(shareLink).toMatch(/\?b=[A-Za-z0-9_-]{16,40}$/);
+    await expect(hostPage.locator('#giftCard')).toBeVisible();
+    await expect(hostPage.locator('#shareQrBtn')).toBeVisible();
+    await expect(hostPage.locator('#downloadQrBtn')).toBeVisible();
 
-    // Verify local QR drawer renders non-empty pixels
-    await hostPage.click('#qrToggleBtn');
-    await expect(hostPage.locator('#qrDrawer')).toBeVisible();
+    // Verify high-res 900x1120 Christmas QR Gift Pass canvas rendered dark evergreen QR dots
     await expect
       .poll(async () =>
         hostPage.evaluate(() => {
-          const c = document.getElementById('qrCanvas');
-          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-          return d.some((v, idx) => idx % 4 === 0 && v < 100);
+          const c = document.getElementById('qrCardCanvas');
+          if (!c || c.width !== 900 || c.height !== 1120) return false;
+          const d = c.getContext('2d').getImageData(250, 350, 400, 400).data;
+          let dark = 0;
+          for (let i = 0; i < d.length; i += 16) {
+            if (d[i] < 60 && d[i + 1] < 90 && d[i + 2] < 80) dark++;
+          }
+          return dark > 200;
         })
       )
       .toBe(true);
 
-    // Host copies link -> transitions to Waiting screen with wrapped gift box
-    await hostPage.click('#copyLinkBtn');
-    await expect(hostPage.locator('#giftCard')).toBeVisible();
+    // Verify Download QR button downloads a real PNG file
+    const downloadPromise = hostPage.waitForEvent('download');
+    await hostPage.click('#downloadQrBtn');
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('other-half-christmas-qr.png');
 
-    // Context 2: Guest device in another city (completely separate browser storage!)
+    // Read the private booth URL encoded in the QR pass to simulate the friend scanning it
+    const shareLink = await hostPage.evaluate(() => window.__b.st.link);
+    expect(shareLink).toMatch(/\?b=[A-Za-z0-9_-]{16,40}$/);
+
+    // Context 2: Guest phone scanning the Christmas QR Pass
     const guestCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       permissions: ['camera'],
@@ -63,21 +86,20 @@ test.describe('other half — Cozy Christmas Booth E2E', () => {
     const guestPage = await guestCtx.newPage();
     guestPage.on('pageerror', (e) => guestErrors.push(e.message));
 
-    const guestUrl = `${shareLink}&fast=1`;
-    await guestPage.goto(guestUrl);
+    await guestPage.goto(`${shareLink}&fast=1`);
 
-    // Verify private booth link adds noindex robots meta tag
+    // Verify private booth link sets noindex & inherits host theme + left half
     await expect(guestPage.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    // Verify host's chosen theme & left-half photo loaded for guest
     await expect(guestPage.locator('#bstrip')).toHaveAttribute('data-theme', 'candycane');
     await expect(guestPage.locator('#halfL')).toHaveClass(/has-still/);
     await expect(guestPage.locator('#halfR')).toHaveClass(/live/);
-    await expect(guestPage.locator('#startBtnLabel')).toHaveText(/finish the poses/i);
+    await expect(guestPage.locator('#startBtnLabel')).toHaveText(/finish poses/i);
 
-    // Guest completes the 4 poses
+    // Guest completes the 4 poses with animated lyrics on screen
     await guestPage.click('#startBtn');
+    await expect(guestPage.locator('#lyricsStage')).toBeVisible();
 
-    // Guest sees printed results with ribbon bow tied!
+    // Guest sees printed strip with 3D satin ribbon bow tied!
     await expect(guestPage.locator('#results')).toHaveClass(/printed/, { timeout: 22_000 });
     await expect(guestPage.locator('#stripBow')).toHaveClass(/tied/);
 
@@ -111,7 +133,7 @@ test.describe('other half — Cozy Christmas Booth E2E', () => {
     await guestPage.click('#replayCloseBtn');
     await expect(guestPage.locator('#replayModal')).toBeHidden();
 
-    // Host's waiting page polls, unwraps gift, reveals frames, and prints strip automatically!
+    // Host's waiting screen polls automatically, unwraps 3D gift & prints strip!
     await expect(hostPage.locator('#results')).toHaveClass(/printed/, { timeout: 22_000 });
     await expect(hostPage.locator('#stripBow')).toHaveClass(/tied/);
 
@@ -135,13 +157,13 @@ test.describe('other half — Cozy Christmas Booth E2E', () => {
     await guestCtx.close();
   });
 
-  test('missing or expired booth link shows friendly error state', async ({ page }) => {
+  test('missing or expired booth QR shows friendly error state', async ({ page }) => {
     await page.goto('/?b=expiredBoothIdThatDoesNotExist12');
-    await expect(page.locator('#title')).toContainText(/melted away/i, { timeout: 22_000 });
+    await expect(page.locator('#title')).toContainText(/expired/i, { timeout: 22_000 });
     await expect(page.locator('#newBtn')).toBeVisible();
   });
 
-  test('mute button persists across reloads and reduced-motion works cleanly', async ({ browser }) => {
+  test('mute button persists across reloads and reduced-motion + responsive layouts have zero overflow', async ({ browser }) => {
     const ctx = await browser.newContext({
       viewport: { width: 360, height: 640 },
       reducedMotion: 'reduce',
@@ -153,7 +175,7 @@ test.describe('other half — Cozy Christmas Booth E2E', () => {
     // Curtain is immediately hidden under prefers-reduced-motion
     await expect(page.locator('#curtain')).toBeHidden();
 
-    // No horizontal overflow on tiny 320px portrait phone & 667x375 landscape phone
+    // No horizontal overflow on 320px phone, 360px phone, and 667x375 landscape phone
     for (const vp of [
       { width: 320, height: 568 },
       { width: 360, height: 640 },

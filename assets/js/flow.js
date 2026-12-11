@@ -7,18 +7,13 @@ import { boothApi, cleanHeart, getMyBoothIds, markBoothMine } from './api.js';
 import { heartAnimator } from './heart.js';
 import { effects } from './effects.js';
 import { renderBauble3d } from './mascots.js';
-
-let _stripModPromise = null;
-const loadStripMod = () => (_stripModPromise ||= import('./strip.js'));
-let _handsModPromise = null;
-const loadHandsMod = () => (_handsModPromise ||= import('./hands.js'));
 import {
   $,
   $$,
   applyPreviewStyle,
   popButtonSparkles,
+  renderQrGiftPass,
   renderSetupChips,
-  renderShareQr,
   setBeatPulse,
   setHint,
   setMascotMood,
@@ -30,7 +25,13 @@ import {
   swayMistletoeHard,
   syncMuteButton,
   updateCameraCheckBar,
+  updateSideLyrics,
 } from './ui.js';
+
+let _stripModPromise = null;
+const loadStripMod = () => (_stripModPromise ||= import('./strip.js'));
+let _handsModPromise = null;
+const loadHandsMod = () => (_handsModPromise ||= import('./hands.js'));
 
 const { shotsCount: N, halfWidth: HW, halfHeight: HH, jpegQuality } = CONFIG.geometry;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,7 +74,6 @@ export class BoothFlow {
     this._countdownTimers = [];
     this._lightCheckTimer = 0;
     this._replayTimer = 0;
-    this._mediaRecorder = null;
   }
 
   async boot() {
@@ -90,7 +90,7 @@ export class BoothFlow {
     this._bindNetworkStatus();
     this._bindVisibility();
 
-    // Subscribe beat-synced shooting & fairy-light pulsing to the single shared rAF loop
+    // Subscribe beat-synced shooting, animated lyrics & fairy-light pulsing to shared rAF loop
     effects.subscribe(() => this._onAnimationFrame());
 
     renderSetupChips({
@@ -107,7 +107,7 @@ export class BoothFlow {
     });
     applyPreviewStyle(this.state.filter, this.state.theme);
     this._clearStripThumbs();
-    this._showPoseCaption(0);
+    updateSideLyrics(0, 0);
 
     // Detect backend vs demo mode
     const mode = await boothApi.detect();
@@ -125,7 +125,7 @@ export class BoothFlow {
       return;
     }
 
-    // Shared booth link -> prevent search engine indexing
+    // Scanned QR booth -> prevent search engine indexing
     setNoIndex(true);
     this.state.id = bid;
     this.state.link = `${location.origin}${location.pathname}?b=${encodeURIComponent(bid)}`;
@@ -172,22 +172,26 @@ export class BoothFlow {
       this._clearStripThumbs();
       this.setView('gsaving', {
         title: ['your strip', 'is ready'],
-        sub: 'opening both cozy halves…',
+        sub: 'opening both halves…',
       });
       setTimeout(() => this.showResults(true), isFastMode() ? 180 : 750);
       return;
     }
 
-    // Host revisiting their own link -> waiting screen + auto-poll
+    // Host revisiting their own booth -> show cute Christmas QR Pass + waiting gift box + auto-poll
     if (getMyBoothIds().includes(bid)) {
       this.state.role = 'host';
+      this.state.phase = 'waiting';
       this.setView('waiting');
-      renderShareQr(this.state.link);
+      await renderQrGiftPass(this.state.link, {
+        from: this.state.fromName,
+        to: this.state.toName,
+      });
       this._startPolling();
       return;
     }
 
-    // Guest opening friend's link!
+    // Guest scanned the Christmas QR code!
     this.state.role = 'guest';
     if (CONFIG.heart.needsHands) loadHandsMod().then((m) => m.preloadHands());
     this.setView('gstart');
@@ -216,24 +220,14 @@ export class BoothFlow {
       await this._startCameraWithCheck();
     });
 
-    $('#copyLinkBtn').addEventListener('click', async () => {
+    $('#shareQrBtn').addEventListener('click', async () => {
       sound.unlock();
-      await this._copyShareLink($('#copyLinkBtn'));
+      await this._shareQrImage();
     });
 
-    $('#sendBtn').addEventListener('click', async () => {
+    $('#downloadQrBtn').addEventListener('click', async () => {
       sound.unlock();
-      await this._shareLinkNative();
-    });
-
-    $('#qrToggleBtn').addEventListener('click', () => {
-      sound.unlock();
-      sound.uiPop(1.05);
-      const drawer = $('#qrDrawer');
-      const nextHidden = !drawer.hidden;
-      drawer.hidden = nextHidden;
-      $('#qrToggleBtn').setAttribute('aria-expanded', String(!nextHidden));
-      if (!nextHidden) renderShareQr(this.state.link);
+      await this._downloadQrImage();
     });
 
     $('#retakeBtn').addEventListener('click', async () => {
@@ -306,7 +300,10 @@ export class BoothFlow {
     $('#lightSave').addEventListener('click', () => {
       $('#lightC').toBlob((blob) => {
         if (blob) {
-          this._downloadBlob(blob, this.state.activeLayout === 'grid' ? 'other-half-grid.png' : 'other-half-strip.png');
+          this._downloadBlob(
+            blob,
+            this.state.activeLayout === 'grid' ? 'other-half-grid.png' : 'other-half-strip.png'
+          );
           showToast(CONFIG.strings.hints.savedToast, { iconKey: 'gift' });
         }
       }, 'image/png');
@@ -320,7 +317,7 @@ export class BoothFlow {
     $('#replayAgainBtn').addEventListener('click', () => this._runReplayAnimation());
     $('#replaySaveBtn').addEventListener('click', () => this._exportReplayVideo());
 
-    // Keyboard shortcuts (Escape closes modals; Enter/Space starts when body focused)
+    // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!$('#lightModal').hidden) this._closeLightbox();
@@ -341,7 +338,7 @@ export class BoothFlow {
 
     // Cross-tab instant wakeup in demo mode
     window.addEventListener('storage', (e) => {
-      if (this.state.view === 'waiting' && e.key === boothApi.localKey(this.state.id)) {
+      if (this._isAwaitingGuest() && e.key === boothApi.localKey(this.state.id)) {
         this._pollOnce();
       }
     });
@@ -374,12 +371,16 @@ export class BoothFlow {
         if (this.state.phase === 'shooting') {
           sound.resumeMusic();
           this.camera.ensurePlaying();
-        } else if (this.state.view === 'waiting') {
+        } else if (this._isAwaitingGuest()) {
           this._pollDelay = CONFIG.api.pollBaseMs;
           this._pollOnce();
         }
       }
     });
+  }
+
+  _isAwaitingGuest() {
+    return (this.state.view === 'ready' || this.state.view === 'waiting') && Boolean(this.state.id);
   }
 
   /* ---------- View Management ---------- */
@@ -395,7 +396,6 @@ export class BoothFlow {
       $('#sub').textContent = copy.sub;
     }
 
-    // Mascot emotional reaction per view
     const moodMap = {
       start: 'wave',
       gstart: 'peek',
@@ -410,7 +410,6 @@ export class BoothFlow {
     };
     setMascotMood(moodMap[name] || 'wave');
 
-    // Visibility toggles
     const isStart = name === 'start';
     const isGStart = name === 'gstart';
     const isReady = name === 'ready';
@@ -418,6 +417,7 @@ export class BoothFlow {
     const isSaving = name === 'saving' || name === 'gsaving' || name === 'loading';
     const isError = name === 'error';
     const isMissing = name === 'missing';
+    const isQrActive = isReady || isWaiting;
 
     $('#onboarding').hidden = !isStart;
     $('#setupCard').hidden = !(isStart || isGStart);
@@ -432,21 +432,15 @@ export class BoothFlow {
       ? CONFIG.strings.buttons.startGuest
       : CONFIG.strings.buttons.startHost;
 
-    $('#shareCard').hidden = !(isReady || isWaiting);
-    $('#retakeBtn').hidden = !(isReady || isError);
+    $('#shareCard').hidden = !isQrActive;
+    $('#retakeBtn').hidden = !(isQrActive || isError);
     $('#retryUploadBtn').hidden = !(isError && this.state.hostDev.length === N);
     $('#newBtn').hidden = !isMissing;
     $('#ribbonLoader').hidden = !isSaving;
 
-    if (isReady || isWaiting) {
-      $('#linkTxt').textContent = this.state.link;
-      $('#sendBtn').textContent = isWaiting
-        ? CONFIG.strings.buttons.resendLink
-        : CONFIG.strings.buttons.shareLink;
-    }
-
-    $('#giftCard').hidden = !isWaiting;
-    $('#frame').classList.toggle('waiting', isWaiting);
+    // Show the articulated 3D waiting gift box on the right column alongside the QR pass!
+    $('#giftCard').hidden = !isQrActive;
+    $('#frame').classList.toggle('waiting', isQrActive);
     this._updateMiniFooter();
   }
 
@@ -455,7 +449,7 @@ export class BoothFlow {
     const left = $('#stripMiniLeft');
     if (left) {
       left.textContent =
-        names.length === 2 ? `${names[0]} + ${names[1]}` : names.length === 1 ? `from ${names[0]}` : '2 cozy halves';
+        names.length === 2 ? `${names[0]} + ${names[1]}` : names.length === 1 ? `from ${names[0]}` : '2 halves';
     }
   }
 
@@ -474,7 +468,6 @@ export class BoothFlow {
     if (this.state.view === 'start') this._setLiveSide('l');
     if (this.state.view === 'gstart') this._setLiveSide('r');
 
-    // Run lighting check once video frames arrive
     clearTimeout(this._lightCheckTimer);
     const check = () => {
       if (this.state.view !== 'start' && this.state.view !== 'gstart') return;
@@ -547,11 +540,11 @@ export class BoothFlow {
     const x = c.getContext('2d');
     const w = c.width;
     const h = c.height;
-    x.fillStyle = '#23161D';
+    x.fillStyle = '#1B1418';
     x.fillRect(0, 0, w, h);
     if (this.state.hostDev[index]) x.drawImage(this.state.hostDev[index], 0, 0, w / 2, h);
     if (this.state.guestDev[index]) x.drawImage(this.state.guestDev[index], w / 2, 0, w / 2, h);
-    x.fillStyle = 'rgba(255, 246, 232, 0.42)';
+    x.fillStyle = 'rgba(255, 255, 255, 0.4)';
     x.fillRect(w / 2 - 0.5, 0, 1, h);
     if (
       index === CONFIG.heart.frameIndex &&
@@ -572,13 +565,7 @@ export class BoothFlow {
     for (let i = 0; i < N; i++) this._setThumb(i, false);
   }
 
-  _showPoseCaption(index) {
-    const caption = (CONFIG.captions[index] || '').trim() || `pose ${index + 1} of ${N}`;
-    $('#trackLbl').textContent = caption;
-    $('#poseBadge').textContent = `pose ${index + 1} of ${N}`;
-  }
-
-  /* ---------- Shooting Sequence (Countdown -> Beat-Synced Capture) ---------- */
+  /* ---------- Shooting Sequence (Countdown -> Chorus Playback + Side Lyrics) ---------- */
 
   async startShoot() {
     if (this.state.phase !== 'idle') return;
@@ -609,9 +596,9 @@ export class BoothFlow {
     this.setView('shooting');
     setHint('');
     $('#frame').classList.add('live');
-    $('#cueWrap').hidden = false;
+    $('#lyricsStage').hidden = false;
     this._clearStripThumbs();
-    this._showPoseCaption(0);
+    updateSideLyrics(0, 0);
     this._slotReady(0);
 
     setTimeout(() => this._runCountdown(), isFastMode() ? 80 : 280);
@@ -666,17 +653,19 @@ export class BoothFlow {
     const t = sound.getMusicTime();
     const { shots, end, bpm, offsetSec } = this.schedule;
 
-    // Pulse the top fairy lights garland directly on the musical beat!
+    // Pulse fairy lights & music icon on the beat
     const pulse = beatPulseAt(t, bpm, offsetSec);
     setBeatPulse(pulse, true);
 
     if (this.state.shotIdx < N && t >= shots[this.state.shotIdx]) {
       this._captureShot(this.state.shotIdx);
       this.state.shotIdx++;
-      if (this.state.shotIdx < N) {
-        this._showPoseCaption(this.state.shotIdx);
-      }
     }
+
+    // Drive word-by-word animated side lyrics in sync with song.m4a (and proportionally in ?fast=1)
+    const songDur = CONFIG.music.endOverride || 17.85;
+    const lyricSec = isFastMode() ? (t / Math.max(0.1, end)) * songDur : t;
+    updateSideLyrics(lyricSec, this.state.shotIdx);
 
     const idx = Math.min(this.state.shotIdx, N - 1);
     const k = shotProgress(t, shots, idx);
@@ -695,7 +684,6 @@ export class BoothFlow {
     swayMistletoeHard();
     shakeBooth();
 
-    // Flash overlay + star/snowflake sparkle ring burst on the active slot
     for (const el of [$('#flash'), $('#sflash')]) {
       el.classList.remove('go');
       void el.offsetWidth;
@@ -714,7 +702,6 @@ export class BoothFlow {
     const outArr = this.state.role === 'guest' ? this.state.guestDev : this.state.hostDev;
     const isHeartShot = this.state.role === 'guest' && i === CONFIG.heart.frameIndex;
 
-    // Develop slightly off the beat so audio timing stays silky smooth
     setTimeout(async () => {
       outArr[i] = developFrame(raw, this.state.filter);
 
@@ -748,10 +735,10 @@ export class BoothFlow {
 
   _finishShoot() {
     this.state.phase = 'developing';
-    sound.stopMusic();
+    sound.stopMusic({ fadeMs: 260 });
     setBeatPulse(0, false);
     $('#frame').classList.remove('live');
-    $('#cueWrap').hidden = true;
+    $('#lyricsStage').hidden = true;
     effects.setGrainActive(false);
 
     const outArr = this.state.role === 'guest' ? this.state.guestDev : this.state.hostDev;
@@ -771,16 +758,16 @@ export class BoothFlow {
 
   _resetBooth() {
     this._clearCountdownTimers();
-    sound.stopMusic();
+    sound.stopMusic({ fadeMs: 0 });
     setBeatPulse(0, false);
     this.state.phase = 'idle';
     $('#frame').classList.remove('live');
-    $('#cueWrap').hidden = true;
+    $('#lyricsStage').hidden = true;
     $('#bar').style.width = '0%';
     $$('#segs b').forEach((b) => (b.style.width = '0%'));
     this.state.raw = [];
     this.state.shotIdx = 0;
-    this._showPoseCaption(0);
+    updateSideLyrics(0, 0);
     setUploadProgress(false, 0);
 
     if (this.state.role === 'guest') {
@@ -796,7 +783,7 @@ export class BoothFlow {
     this._slotReady(0);
   }
 
-  /* ---------- Upload, Share, QR & Polling ---------- */
+  /* ---------- Upload, Cute Christmas QR Gift Pass & Auto-Polling ---------- */
 
   async _uploadHostFrames() {
     this.state.phase = 'saving';
@@ -820,13 +807,18 @@ export class BoothFlow {
       setNoIndex(true);
       this.state.link = `${location.origin}${location.pathname}?b=${encodeURIComponent(id)}`;
       history.replaceState(null, '', `?b=${encodeURIComponent(id)}`);
-      this.state.phase = 'ready';
+      this.state.phase = 'waiting';
       this.state.lastUploadFailed = false;
       setUploadProgress(false, 0);
       this.setView('ready');
-      renderShareQr(this.state.link);
+      await renderQrGiftPass(this.state.link, {
+        from: this.state.fromName,
+        to: this.state.toName,
+      });
       setHint('');
       sound.unwrapChime();
+      // Start polling immediately so scanning directly off-screen also unwraps automatically!
+      this._startPolling();
     } catch (err) {
       this.state.phase = 'error';
       this.state.lastUploadFailed = true;
@@ -838,50 +830,57 @@ export class BoothFlow {
     }
   }
 
-  async _copyShareLink(btnEl) {
-    if (!this.state.link) return;
-    try {
-      await navigator.clipboard.writeText(this.state.link);
-      sound.uiPop(1.25);
-      popButtonSparkles(btnEl);
-      btnEl.classList.add('copied-ok');
-      const prev = btnEl.textContent;
-      btnEl.textContent = `✓ ${CONFIG.strings.buttons.copied}`;
-      showToast(CONFIG.strings.hints.copiedToast, { iconKey: 'envelope' });
-      setTimeout(() => {
-        btnEl.classList.remove('copied-ok');
-        btnEl.textContent = prev;
-      }, 2200);
-      this._enterWaitingState();
-    } catch {
-      showToast('select & copy the link above', { iconKey: 'envelope' });
-    }
+  async _getQrCardBlob() {
+    const canvas = $('#qrCardCanvas');
+    if (!canvas) return null;
+    return new Promise((res) => canvas.toBlob(res, 'image/png'));
   }
 
-  async _shareLinkNative() {
-    if (!this.state.link) return;
-    if (navigator.share) {
+  async _downloadQrImage() {
+    const blob = await this._getQrCardBlob();
+    if (!blob) return;
+    sound.uiPop(1.2);
+    this._downloadBlob(blob, 'other-half-christmas-qr.png');
+    popButtonSparkles($('#downloadQrBtn'));
+    showToast(CONFIG.strings.hints.qrSavedToast, { iconKey: 'download' });
+    this._markWaitingView();
+  }
+
+  async _shareQrImage() {
+    const blob = await this._getQrCardBlob();
+    if (!blob) return;
+    sound.uiPop(1.16);
+    const file = new File([blob], 'other-half-christmas-qr.png', { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
-          title: CONFIG.brand,
-          text: 'i wrapped half a Christmas photo strip for you 🎁 finish the poses:',
-          url: this.state.link,
+          files: [file],
+          title: `${CONFIG.brand} · christmas qr pass`,
+          text: 'scan this christmas qr pass to finish our 4 poses ♥',
         });
-        this._enterWaitingState();
+        popButtonSparkles($('#shareQrBtn'));
+        showToast(CONFIG.strings.hints.qrSharedToast, { iconKey: 'share' });
+        this._markWaitingView();
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    await this._copyShareLink($('#copyLinkBtn'));
+
+    // Desktop fallback: download the Christmas QR PNG directly (never expose a text link!)
+    this._downloadBlob(blob, 'other-half-christmas-qr.png');
+    popButtonSparkles($('#shareQrBtn'));
+    showToast('saved christmas qr card — send the image!', { iconKey: 'qr' });
+    this._markWaitingView();
   }
 
-  _enterWaitingState() {
+  _markWaitingView() {
     if (this.state.view === 'waiting') return;
     this.state.phase = 'waiting';
     this.setView('waiting');
     this._placeFrame(null);
-    this._startPolling();
+    if (!this._pollTimer) this._startPolling();
   }
 
   _startPolling() {
@@ -897,7 +896,7 @@ export class BoothFlow {
 
   async _pollOnce() {
     this._stopPolling();
-    if (this.state.view !== 'waiting' || !this.state.id) return;
+    if (!this._isAwaitingGuest()) return;
 
     try {
       const s = await boothApi.status(this.state.id);
@@ -906,7 +905,7 @@ export class BoothFlow {
         return;
       }
     } catch {
-      // Transient offline / network issue -> back off gently
+      // Transient network issue -> back off gently
     }
 
     this._pollDelay = Math.min(
@@ -956,11 +955,10 @@ export class BoothFlow {
     await sleep(isFastMode() ? 180 : 820);
 
     this.setView('gsaving', {
-      title: ['they unwrapped', 'your gift!'],
-      sub: 'stitching your two halves together…',
+      title: ['they scanned', 'your qr pass!'],
+      sub: 'developing both halves together…',
     });
 
-    // Quick frame-by-frame flash reveal + paper heart
     for (let i = 0; i < N; i++) {
       this._placeFrame(i);
       this._showStill('l', this.state.hostDev[i]);
@@ -1052,20 +1050,18 @@ export class BoothFlow {
     this.state.gridPng = compositeGridPng(this.state.hostDev, this.state.guestDev, opts);
     this.state.activeLayout = 'strip';
 
-    // Update 2x2 grid preview canvas
     const gp = $('#gridPreviewCanvas');
     gp.width = this.state.gridPng.width;
     gp.height = this.state.gridPng.height;
     gp.getContext('2d').drawImage(this.state.gridPng, 0, 0);
 
-    // Mount vertical strip inside print feed slot
     const feed = $('#feed');
     feed.innerHTML = '';
     const s = this.state.stripCanvas;
     s.style.left = `calc(50% - ${(32 * s.width) / s.height}cqh)`;
     s.tabIndex = 0;
     s.setAttribute('role', 'button');
-    s.setAttribute('aria-label', 'Open holiday photo strip');
+    s.setAttribute('aria-label', 'Open christmas photo strip');
     s.onclick = () => {
       if (s.classList.contains('landed')) this._openLightbox(s);
       else this._skipPrintAnim();
@@ -1145,8 +1141,7 @@ export class BoothFlow {
     strip.style.visibility = 'visible';
     if (!q) sound.jinglePrint(2.4);
 
-    // Warm photo development fade-in
-    const shade = 'drop-shadow(0 0.8cqh 1.4cqh rgba(59,34,48,0.22))';
+    const shade = 'drop-shadow(0 0.8cqh 1.4cqh rgba(31,24,28,0.22))';
     strip.animate(
       [
         { filter: `brightness(1.7) contrast(0.45) ${shade}` },
@@ -1155,7 +1150,6 @@ export class BoothFlow {
       { duration: dur(3600), easing: 'ease-out', fill: 'forwards' }
     );
 
-    // Feed out of the booth slot with a cute paper wobble!
     const feedAnim = strip.animate(
       [
         { offset: 0, transform: 'translate(0, -64cqh) rotate(0deg)' },
@@ -1173,7 +1167,6 @@ export class BoothFlow {
     await sleep(q ? 0 : 240);
     if (!isAlive()) return;
 
-    // Drop softly into the pine tray
     const q2 = reduced || fast || this.state.skipPrint;
     const dur2 = (ms) => (q2 ? 10 : ms);
     const dropAnim = strip.animate(
@@ -1197,7 +1190,6 @@ export class BoothFlow {
     strip.classList.add('landed');
     stage.classList.remove('printing');
 
-    // Tie the festive ribbon bow onto the strip + burst sparkles!
     const bow = $('#stripBow');
     bow.classList.add('tied');
     const r = stage.getBoundingClientRect();
@@ -1234,7 +1226,7 @@ export class BoothFlow {
       try {
         await navigator.share({
           files: [file],
-          title: `${CONFIG.brand} — holiday strip ♥`,
+          title: `${CONFIG.brand} — christmas strip ♥`,
         });
         return;
       } catch (err) {
@@ -1291,14 +1283,15 @@ export class BoothFlow {
     }, 260);
   }
 
-  /* ---------- Animated Replay Modal (+ Zero-Dependency WebM Export) ---------- */
+  /* ---------- Animated Replay Modal ---------- */
 
   _openReplayModal() {
     sound.unlock();
     sound.uiPop(1.1);
     const modal = $('#replayModal');
     const saveBtn = $('#replaySaveBtn');
-    const canRecord = typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
+    const canRecord =
+      typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
     if (saveBtn) saveBtn.hidden = !canRecord;
     modal.hidden = false;
     requestAnimationFrame(() => modal.classList.add('show'));
@@ -1318,17 +1311,17 @@ export class BoothFlow {
     const x = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
-    x.fillStyle = '#23161D';
+    x.fillStyle = '#1B1418';
     x.fillRect(0, 0, W, H);
     if (this.state.hostDev[i]) x.drawImage(this.state.hostDev[i], 0, 0, W / 2, H);
     if (this.state.guestDev[i]) x.drawImage(this.state.guestDev[i], W / 2, 0, W / 2, H);
-    x.fillStyle = 'rgba(255, 246, 232, 0.45)';
+    x.fillStyle = 'rgba(255, 255, 255, 0.45)';
     x.fillRect(W / 2 - 1, 0, 2, H);
     if (i === CONFIG.heart.frameIndex && this.state.heart) {
       heartAnimator.drawSticker(x, W / 2, 0, H, this.state.heart);
     }
     if (flashAlpha > 0) {
-      x.fillStyle = `rgba(255, 253, 248, ${flashAlpha})`;
+      x.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
       x.fillRect(0, 0, W, H);
     }
   }
@@ -1346,7 +1339,7 @@ export class BoothFlow {
         return;
       }
       const cur = idx;
-      capEl.textContent = (CONFIG.captions[cur] || '').trim() || `pose ${cur + 1} of ${N}`;
+      capEl.textContent = (CONFIG.captions[cur] || '').trim() || `pose ${cur + 1} / ${N}`;
       sound.shutter();
       this._drawReplayFrame(canvas, cur, 0.72);
       setTimeout(() => this._drawReplayFrame(canvas, cur, 0.25), 80);
