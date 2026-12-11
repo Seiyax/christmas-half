@@ -1,6 +1,7 @@
 import CONFIG from '../../config.js';
 
 const MINE_KEY = 'otherhalf-mine';
+const ARCHIVE_KEY = 'otherhalf-archive-v1';
 const LOCAL_PREFIX = 'otherhalf:';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,6 +27,42 @@ export function markBoothMine(id) {
   try {
     const next = [...new Set([...getMyBoothIds(), id])].slice(-30);
     localStorage.setItem(MINE_KEY, JSON.stringify(next));
+  } catch {}
+}
+
+export function getStudioArchive() {
+  try {
+    const list = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveStudioArchiveEntry(entry) {
+  if (!entry || !entry.id) return;
+  try {
+    const prev = getStudioArchive().filter((item) => item.id !== entry.id);
+    const next = [
+      {
+        id: entry.id,
+        role: entry.role || 'host',
+        status: entry.status || 'waiting',
+        from: (entry.from || '').trim(),
+        to: (entry.to || '').trim(),
+        theme: entry.theme || 'holly',
+        updatedAt: Date.now(),
+        thumb: entry.thumb || '',
+      },
+      ...prev,
+    ].slice(0, 14);
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(next));
+  } catch {}
+}
+
+export function clearStudioArchive() {
+  try {
+    localStorage.removeItem(ARCHIVE_KEY);
   } catch {}
 }
 
@@ -223,8 +260,12 @@ export const boothApi = {
     }
     raw.guest = frames;
     raw.heart = cleanHeart(heart);
-    if (meta && meta.to) {
-      raw.meta = { ...(raw.meta || {}), to: meta.to };
+    if (meta && (meta.to || meta.theme)) {
+      raw.meta = {
+        ...(raw.meta || {}),
+        ...(meta.to ? { to: meta.to } : {}),
+        ...(meta.theme ? { theme: meta.theme } : {}),
+      };
     }
     localStorage.setItem(this.localKey(id), JSON.stringify(raw));
     if (onProgress) onProgress(1);

@@ -43,7 +43,9 @@ for (let i = 0; i < 256; i++) {
  * Uses a downscaled 1/4-resolution glow buffer instead of a full-res Gaussian blur
  * so developing stays super snappy (~25ms) even on mid-range phones.
  */
-export function developFrame(srcCanvas, filterId = 'warm') {
+export function developFrame(srcCanvas, filterId = 'bw') {
+  // Film look is always classic silver-gelatin B&W booth photography
+  filterId = 'bw';
   const w = srcCanvas.width;
   const h = srcCanvas.height;
 

@@ -1,4 +1,5 @@
 # Keep Vercel deployments clean, fast, and free of local/dev tooling
+.agents/
 blender/
 scripts/
 tests/

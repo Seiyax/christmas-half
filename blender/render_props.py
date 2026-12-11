@@ -1,17 +1,15 @@
 """
-Blender 5.3 Script: Sculpt & Cycles-Render 3D Holiday Booth Props:
-  - Articulated 3D Gift Box (gift-base.png + gift-lid.png, pixel-registered!)
-  - Hanging 3D Mistletoe / Holly Sprig (mistletoe.png)
-  - 3D Glossy Countdown Christmas Baubles (bauble-3.png, bauble-2.png, bauble-1.png)
-  - 3D Satin Ribbon Bow for printed strip (ribbon-bow.png)
-  - 3D Puffy Stitched Paper Heart halves & sticker (heart-left.png, heart-right.png, heart-full.png)
+Blender 5.3 Script: Sculpt & Cycles-Render Editorial Atelier Holiday Props:
+  - Archival Linen Keepsake Parcel Box (gift-base.png + gift-lid.png, zero cartoon eyes!)
+  - Sculpted Nordic Spruce Bough & Porcelain Berries Topper (mistletoe.png)
+  - Heirloom Serif Countdown Ornaments (bauble-3.png, bauble-2.png, bauble-1.png)
+  - Tailored Grosgrain Crimson Ribbon Bow with Brass Stud (ribbon-bow.png)
+  - Sculptural Lacquer-Red Folded Origami/Pillow Heart Halves (heart-left, heart-right, heart-full)
 """
 
 import math
 import os
 import sys
-import bpy
-from mathutils import Euler, Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
 from studio import (
@@ -32,89 +30,79 @@ from studio import (
 )
 
 
-def _add_puffy_bow(cx, cy, cz, scale, M, ribbon_mat="candy_red", knot_mat="gold", prefix="Bow"):
-    """Sculpts a lush 3D satin ribbon bow with puffy loops, notched tails & gold knot."""
+def _add_tailored_bow(cx, cy, cz, scale, M, ribbon_mat="lacquer_red", knot_mat="brass", prefix="Bow"):
+    """Crisp tailored grosgrain ribbon bow with brass center clasp."""
     objs = []
-    # Left & right loops (squashed & angled tori give plump hollow satin folds!)
     for sign, tag in ((-1, "L"), (1, "R")):
         objs.append(
             make_torus(
                 f"{prefix}_Loop_{tag}",
-                (cx + sign * 0.44 * scale, cy, cz + 0.1 * scale),
+                (cx + sign * 0.44 * scale, cy, cz + 0.08 * scale),
                 major_r=0.38 * scale,
-                minor_r=0.16 * scale,
-                scale=(1.22, 0.55, 0.85),
-                rotation=(math.pi / 2 + 0.14, sign * 0.34, sign * -0.18),
+                minor_r=0.13 * scale,
+                scale=(1.28, 0.46, 0.78),
+                rotation=(math.pi / 2 + 0.12, sign * 0.28, sign * -0.14),
                 mat=M[ribbon_mat],
             )
         )
-        # Flowing curved tail
         tail_pts = [
-            (cx + sign * 0.08 * scale, cy + 0.04 * scale, cz - 0.05 * scale),
-            (cx + sign * 0.32 * scale, cy - 0.04 * scale, cz - 0.42 * scale),
-            (cx + sign * 0.48 * scale, cy + 0.02 * scale, cz - 0.78 * scale),
+            (cx + sign * 0.06 * scale, cy + 0.04 * scale, cz - 0.04 * scale),
+            (cx + sign * 0.28 * scale, cy - 0.03 * scale, cz - 0.42 * scale),
+            (cx + sign * 0.42 * scale, cy + 0.02 * scale, cz - 0.78 * scale),
         ]
         objs.append(
             make_bezier_tube(
                 f"{prefix}_Tail_{tag}",
                 tail_pts,
-                bevel_depth=0.11 * scale,
-                mat=M["cranberry"] if ribbon_mat == "candy_red" else M[ribbon_mat],
+                bevel_depth=0.095 * scale,
+                mat=M["deep_crimson"] if ribbon_mat == "lacquer_red" else M[ribbon_mat],
             )
         )
-    # Glossy center knot
     objs.append(
-        make_sphere(
-            f"{prefix}_Knot",
+        make_cylinder(
+            f"{prefix}_Clasp",
             (cx, cy - 0.14 * scale, cz + 0.02 * scale),
-            radius=0.22 * scale,
-            scale=(1.1, 0.85, 1.0),
+            radius=0.18 * scale,
+            depth=0.14 * scale,
+            rotation=(math.pi / 2, 0, 0),
             mat=M[knot_mat],
+            bevel=0.035 * scale,
         )
     )
     return objs
 
 
 def render_articulated_gift_box():
-    """
-    Renders gift-base.png and gift-lid.png from the EXACT same camera & lighting
-    so the browser can animate the real 3D lid flying open!
-    """
+    """Archival linen keepsake parcel with crimson ribbon & brass wax-seal clasp (pixel-registered base + lid)."""
     scene = reset_scene()
-    configure_render(scene, width=420, height=420, samples=40, transparent=True)
+    configure_render(scene, width=420, height=420, samples=42, transparent=True)
     setup_studio_lights(scene, target=(0, 0, 0.1), scale=1.05)
-    setup_camera(scene, location=(0.0, -5.6, 0.85), target=(0.0, 0.0, 0.18), lens=52)
+    setup_camera(scene, location=(0.0, -5.7, 0.92), target=(0.0, 0.0, 0.16), lens=56)
     M = get_palette_materials()
 
-    # --- BASE PARTS ---
+    # Crisp architectural linen keepsake box — zero cartoon eyes!
     base_objs = [
-        make_rounded_box("Gift_Body", (0, 0, -0.35), size=(1.68, 1.56, 1.24), bevel=0.18, mat=M["cream"]),
-        # Blush subtle panel band
-        make_rounded_box("Gift_RibV", (0, 0, -0.35), size=(0.34, 1.62, 1.26), bevel=0.05, mat=M["candy_red"]),
-        make_rounded_box("Gift_RibH", (0, 0, -0.35), size=(1.74, 1.62, 0.28), bevel=0.05, mat=M["gold_matte"]),
-        # Cute kawaii eyes & blush on the gift box!
-        make_sphere("Gift_EyeL", (-0.42, -0.78, -0.1), radius=0.085, scale=(0.95, 0.65, 1.05), mat=M["eye"]),
-        make_sphere("Gift_ShineL", (-0.445, -0.835, -0.07), radius=0.024, mat=M["icing"]),
-        make_sphere("Gift_EyeR", (0.42, -0.78, -0.1), radius=0.085, scale=(0.95, 0.65, 1.05), mat=M["eye"]),
-        make_sphere("Gift_ShineR", (0.395, -0.835, -0.07), radius=0.024, mat=M["icing"]),
-        make_sphere("Gift_CheekL", (-0.56, -0.76, -0.22), radius=0.095, scale=(1.2, 0.4, 0.72), mat=M["blush"]),
-        make_sphere("Gift_CheekR", (0.56, -0.76, -0.22), radius=0.095, scale=(1.2, 0.4, 0.72), mat=M["blush"]),
+        make_rounded_box("Gift_Body", (0, 0, -0.36), size=(1.68, 1.54, 1.22), bevel=0.07, mat=M["linen"]),
+        make_rounded_box("Gift_BaseTrim", (0, 0, -0.94), size=(1.74, 1.60, 0.08), bevel=0.02, mat=M["walnut"]),
+        make_rounded_box("Gift_RibV", (0, 0, -0.36), size=(0.28, 1.58, 1.24), bevel=0.025, mat=M["lacquer_red"]),
+        make_rounded_box("Gift_RibH", (0, 0, -0.36), size=(1.72, 1.58, 0.22), bevel=0.025, mat=M["lacquer_red"]),
+        # Antique brass wax-seal medallion centered at ribbon intersection
+        make_cylinder("Gift_WaxSeal", (0, -0.81, -0.36), radius=0.22, depth=0.06, rotation=(math.pi / 2, 0, 0), mat=M["brass"], bevel=0.02),
+        make_heart_mesh("Gift_SealHeart", location=(0, -0.85, -0.37), scale=0.14, thickness=0.18, side="both", mat=M["deep_crimson"]),
     ]
 
-    # --- LID PARTS ---
     lid_objs = [
-        make_rounded_box("Gift_Lid", (0, 0, 0.44), size=(1.88, 1.76, 0.42), bevel=0.14, mat=M["candy_red"]),
-        make_rounded_box("Gift_LidRibX", (0, 0, 0.44), size=(0.36, 1.82, 0.46), bevel=0.04, mat=M["gold"]),
-        make_rounded_box("Gift_LidRibY", (0, 0, 0.44), size=(1.92, 0.34, 0.46), bevel=0.04, mat=M["gold"]),
+        make_rounded_box("Gift_Lid", (0, 0, 0.42), size=(1.82, 1.68, 0.36), bevel=0.06, mat=M["spruce"]),
+        make_rounded_box("Gift_LidBrass", (0, 0, 0.25), size=(1.84, 1.70, 0.045), bevel=0.01, mat=M["brass"]),
+        make_rounded_box("Gift_LidRibX", (0, 0, 0.43), size=(0.30, 1.72, 0.39), bevel=0.02, mat=M["lacquer_red"]),
+        make_rounded_box("Gift_LidRibY", (0, 0, 0.43), size=(1.86, 0.28, 0.39), bevel=0.02, mat=M["lacquer_red"]),
     ]
-    lid_objs.extend(_add_puffy_bow(0.0, -0.04, 0.86, 0.92, M, ribbon_mat="gold_matte", knot_mat="candy_red", prefix="GiftBow"))
+    lid_objs.extend(_add_tailored_bow(0.0, -0.02, 0.80, 0.88, M, ribbon_mat="lacquer_red", knot_mat="brass", prefix="GiftBow"))
 
-    # Render Base only (hide lid from camera rays while keeping subtle shadow occlusion optional — clean hide works best for lift-off!)
     for o in lid_objs:
         o.hide_render = True
     render_to(scene, "gift-base.png")
 
-    # Render Lid only
     for o in lid_objs:
         o.hide_render = False
     for o in base_objs:
@@ -123,121 +111,106 @@ def render_articulated_gift_box():
 
 
 def render_mistletoe():
-    """Renders the 3D sculpted holly/mistletoe sprig that sways above the booth."""
+    """Sculpted Nordic spruce botanical sprig with lacquer-red berries & thin brass ribbon tie."""
     scene = reset_scene()
-    configure_render(scene, width=420, height=280, samples=38, transparent=True)
+    configure_render(scene, width=440, height=260, samples=40, transparent=True)
     setup_studio_lights(scene, target=(0, 0, 0.0), scale=1.0)
-    setup_camera(scene, location=(0.0, -4.8, 0.2), target=(0.0, 0.0, -0.05), lens=54)
+    setup_camera(scene, location=(0.0, -4.9, 0.16), target=(0.0, 0.0, -0.04), lens=58)
     M = get_palette_materials()
 
-    # Sculpted curved holly leaves (clustered overlapping plump organic forms)
-    make_sphere("Leaf_L", (-0.82, 0.08, -0.22), radius=0.46, scale=(1.55, 0.34, 0.68), rotation=(0.15, 0.42, 0.08), mat=M["pine"])
-    make_sphere("Leaf_R", (0.82, 0.08, -0.22), radius=0.46, scale=(1.55, 0.34, 0.68), rotation=(0.15, -0.42, -0.08), mat=M["pine_bright"])
-    make_sphere("Leaf_C", (0.0, 0.14, -0.58), radius=0.42, scale=(0.68, 0.34, 1.48), rotation=(0.18, 0.0, 0.0), mat=M["pine"])
+    # Botanical layered spruce boughs (slender sculpted needle clusters)
+    leaves = [
+        (-0.88, 0.08, -0.14, (1.65, 0.24, 0.42), (0.1, 0.26, 0.06), "spruce"),
+        (-0.62, 0.04, -0.44, (1.35, 0.24, 0.38), (0.14, 0.62, 0.08), "spruce_mid"),
+        (0.88, 0.08, -0.14, (1.65, 0.24, 0.42), (0.1, -0.26, -0.06), "spruce"),
+        (0.62, 0.04, -0.44, (1.35, 0.24, 0.38), (0.14, -0.62, -0.08), "spruce_mid"),
+        (-0.34, 0.12, 0.18, (1.15, 0.22, 0.36), (0.08, -0.25, 0.12), "spruce_mid"),
+        (0.34, 0.12, 0.18, (1.15, 0.22, 0.36), (0.08, 0.25, -0.12), "spruce_mid"),
+    ]
+    for idx, (lx, ly, lz, sc, rot, mkey) in enumerate(leaves):
+        make_sphere(f"Spruce_{idx}", (lx, ly, lz), radius=0.38, scale=sc, rotation=rot, mat=M[mkey])
 
-    # Delicate pale-mint center leaf veins tucked cleanly inside the leaves
-    make_bezier_tube("Vein_L", [(-0.26, -0.09, -0.09), (-0.72, -0.1, -0.22), (-1.12, -0.03, -0.34)], bevel_depth=0.022, mat=M["mint"])
-    make_bezier_tube("Vein_R", [(0.26, -0.09, -0.09), (0.72, -0.1, -0.22), (1.12, -0.03, -0.34)], bevel_depth=0.022, mat=M["mint"])
+    # Fine brushed-brass stem wire
+    make_bezier_tube("StemL", [(-0.08, -0.04, -0.04), (-0.7, -0.06, -0.12), (-1.28, 0.02, -0.2)], bevel_depth=0.018, mat=M["brass"])
+    make_bezier_tube("StemR", [(0.08, -0.04, -0.04), (0.7, -0.06, -0.12), (1.28, 0.02, -0.2)], bevel_depth=0.018, mat=M["brass"])
 
-    # Glossy ruby holiday berries in front
-    make_sphere("Berry_L", (-0.25, -0.28, -0.18), radius=0.22, mat=M["candy_red"])
-    make_sphere("Berry_R", (0.25, -0.28, -0.18), radius=0.22, mat=M["candy_red"])
-    make_sphere("Berry_C", (0.0, -0.34, -0.44), radius=0.24, mat=M["coral_heart"])
+    # Matte-lacquer crimson berries + tiny brass berry bead
+    make_sphere("Berry1", (-0.22, -0.24, -0.14), radius=0.19, mat=M["lacquer_red"])
+    make_sphere("Berry2", (0.22, -0.24, -0.14), radius=0.19, mat=M["lacquer_red"])
+    make_sphere("Berry3", (0.0, -0.30, -0.34), radius=0.20, mat=M["deep_crimson"])
+    make_sphere("BerryBrass", (0.0, -0.28, 0.04), radius=0.10, mat=M["brass"])
 
-    # Fluffy red satin bow on top
-    _add_puffy_bow(0.0, -0.16, 0.42, 0.72, M, ribbon_mat="candy_red", knot_mat="gold", prefix="MistBow")
-
+    _add_tailored_bow(0.0, -0.14, 0.34, 0.62, M, ribbon_mat="lacquer_red", knot_mat="brass", prefix="SprigBow")
     render_to(scene, "mistletoe.png")
 
 
 def render_countdown_baubles():
-    """Renders 3D glossy Christmas ornaments for countdown 3, 2, 1."""
+    """Heirloom editorial countdown ornaments (3, 2, 1) with serif brass/ivory numerals."""
     specs = [
-        ("3", "candy_red", "cream", "gold"),
-        ("2", "pine_bright", "cream", "gold"),
-        ("1", "gold_matte", "ink", "candy_red"),
+        ("3", "lacquer_red", "ivory_gloss", "brass"),
+        ("2", "spruce", "ivory_gloss", "brass"),
+        ("1", "bisque", "charcoal", "lacquer_red"),
     ]
     for num, body_mat, num_mat, band_mat in specs:
         scene = reset_scene()
-        configure_render(scene, width=360, height=360, samples=38, transparent=True)
+        configure_render(scene, width=360, height=360, samples=40, transparent=True)
         setup_studio_lights(scene, target=(0, 0, 0.1), scale=1.0)
-        setup_camera(scene, location=(0.0, -4.6, 0.2), target=(0.0, 0.0, 0.12), lens=54)
+        setup_camera(scene, location=(0.0, -4.7, 0.18), target=(0.0, 0.0, 0.10), lens=56)
         M = get_palette_materials()
 
-        # Glossy bauble sphere
-        make_sphere("BaubleBody", (0, 0, -0.08), radius=1.02, mat=M[body_mat], segs=48, rings=32)
+        make_sphere("OrnBody", (0, 0, -0.08), radius=1.0, mat=M[body_mat], segs=48, rings=32)
+        make_torus("OrnBandT", (0, 0, 0.56), major_r=0.77, minor_r=0.042, mat=M[band_mat])
+        make_torus("OrnBandB", (0, 0, -0.72), major_r=0.77, minor_r=0.042, mat=M[band_mat])
+        make_cylinder("OrnCap", (0, 0, 0.96), radius=0.24, depth=0.22, mat=M["brass"], bevel=0.04)
+        make_torus("OrnRing", (0, 0, 1.21), major_r=0.16, minor_r=0.036, rotation=(math.pi / 2, 0, 0), mat=M["brass"])
 
-        # Decorative scalloped/raised metallic bands around upper & lower curve
-        make_torus("BandTop", (0, 0, 0.56), major_r=0.78, minor_r=0.055, mat=M[band_mat])
-        make_torus("BandBot", (0, 0, -0.72), major_r=0.78, minor_r=0.055, mat=M[band_mat])
-
-        # Fluted metallic gold crown cap + wire hanging ring
-        make_cylinder("Cap", (0, 0, 0.98), radius=0.27, depth=0.24, mat=M["gold"], bevel=0.05)
-        make_torus("Ring", (0, 0, 1.24), major_r=0.17, minor_r=0.042, rotation=(math.pi / 2, 0, 0), mat=M["gold"])
-
-        # Bold 3D sculpted numeral protruding crisply on the front face
-        make_3d_text(f"Num_{num}", num, location=(0.0, -1.03, -0.1), size=1.18, extrude=0.11, bevel=0.032, mat=M[num_mat])
-
-        # Tiny sparkle stars flanking ornament
-        make_star_mesh("SparkA", location=(0.94, -0.35, 0.72), outer_r=0.17, inner_r=0.07, points_n=4, thickness=0.04, mat=M["gold"])
-
+        make_3d_text(f"SerifNum_{num}", num, location=(0.0, -1.01, -0.08), size=1.18, extrude=0.09, bevel=0.024, mat=M[num_mat])
         render_to(scene, f"bauble-{num}.png")
 
 
 def render_ribbon_bow():
-    """Renders the festive 3D satin bow that ties onto the printed photo strip."""
+    """Tailored crimson-lacquer grosgrain bow with brushed brass clasp for printed strip."""
     scene = reset_scene()
-    configure_render(scene, width=420, height=280, samples=38, transparent=True)
+    configure_render(scene, width=420, height=280, samples=40, transparent=True)
     setup_studio_lights(scene, target=(0, 0, 0.0), scale=1.0)
-    setup_camera(scene, location=(0.0, -4.4, 0.15), target=(0.0, 0.0, -0.05), lens=54)
+    setup_camera(scene, location=(0.0, -4.5, 0.14), target=(0.0, 0.0, -0.06), lens=56)
     M = get_palette_materials()
 
-    _add_puffy_bow(0.0, 0.0, 0.18, 1.25, M, ribbon_mat="candy_red", knot_mat="gold", prefix="StripBow")
-    # Cute sparkle stars near the loops
-    make_star_mesh("BowStarL", location=(-1.12, -0.1, 0.56), outer_r=0.16, inner_r=0.07, points_n=4, thickness=0.04, mat=M["gold"])
-    make_star_mesh("BowStarR", location=(1.12, -0.1, 0.48), outer_r=0.14, inner_r=0.06, points_n=4, thickness=0.04, mat=M["mint"])
-
+    _add_tailored_bow(0.0, 0.0, 0.16, 1.24, M, ribbon_mat="lacquer_red", knot_mat="brass", prefix="StripBow")
     render_to(scene, "ribbon-bow.png")
 
 
 def render_3d_paper_hearts():
-    """
-    Renders exact-registered heart-left.png, heart-right.png, and heart-full.png
-    using an orthographic camera so the two halves join seamlessly down the center crease!
-    """
+    """Exact-registered sculptural lacquer-red & antique-brass folded heart halves."""
     scene = reset_scene()
-    configure_render(scene, width=420, height=420, samples=40, transparent=True)
+    configure_render(scene, width=420, height=420, samples=42, transparent=True)
     setup_studio_lights(scene, target=(0, 0, 0.0), scale=0.95)
     setup_camera(scene, location=(0.0, -5.0, 0.0), target=(0.0, 0.0, 0.0), ortho_scale=2.85)
     M = get_palette_materials()
 
-    left_obj = make_heart_mesh("HeartL", location=(-0.004, 0.0, 0.02), scale=1.08, thickness=0.34, side="left", mat=M["cranberry"])
-    right_obj = make_heart_mesh("HeartR", location=(0.004, 0.0, 0.02), scale=1.08, thickness=0.34, side="right", mat=M["candy_red"])
+    left_obj = make_heart_mesh("HeartL", location=(-0.004, 0.0, 0.02), scale=1.08, thickness=0.32, side="left", mat=M["deep_crimson"])
+    right_obj = make_heart_mesh("HeartR", location=(0.004, 0.0, 0.02), scale=1.08, thickness=0.32, side="right", mat=M["lacquer_red"])
 
-    # Cute raised cream pearl stitch dots resting cleanly on the inflated front curve
-    left_dots = []
-    right_dots = []
+    # Fine antique-brass stitch rivets tracing the contour
+    left_dots, right_dots = [], []
     for k in range(1, 13):
         t_r = (math.pi * k) / 13.0
-        xr = 16.0 * (math.sin(t_r) ** 3) / 16.0 * 0.86
-        zr = (13.0 * math.cos(t_r) - 5.0 * math.cos(2 * t_r) - 2.0 * math.cos(3 * t_r) - math.cos(4 * t_r)) / 16.0 * 0.86 + 0.02
+        xr = 16.0 * (math.sin(t_r) ** 3) / 16.0 * 0.85
+        zr = (13.0 * math.cos(t_r) - 5.0 * math.cos(2 * t_r) - 2.0 * math.cos(3 * t_r) - math.cos(4 * t_r)) / 16.0 * 0.85 + 0.02
         if xr > 0.09:
-            right_dots.append(make_sphere(f"DotR_{k}", (xr, -0.24, zr), radius=0.042, scale=(1, 0.65, 1), mat=M["cream"]))
-            left_dots.append(make_sphere(f"DotL_{k}", (-xr, -0.24, zr), radius=0.042, scale=(1, 0.65, 1), mat=M["cream"]))
+            right_dots.append(make_sphere(f"RivetR_{k}", (xr, -0.23, zr), radius=0.032, scale=(1, 0.65, 1), mat=M["brass"]))
+            left_dots.append(make_sphere(f"RivetL_{k}", (-xr, -0.23, zr), radius=0.032, scale=(1, 0.65, 1), mat=M["brass"]))
 
-    spark = make_star_mesh("HeartSpark", location=(0.54, -0.34, 0.38), outer_r=0.2, inner_r=0.08, points_n=4, thickness=0.045, mat=M["gold"])
+    spark = make_star_mesh("BrassCrest", location=(0.52, -0.32, 0.36), outer_r=0.18, inner_r=0.065, points_n=4, thickness=0.04, mat=M["brass"])
 
-    # 1. Full heart sticker
     render_to(scene, "heart-full.png")
 
-    # 2. Left half only
     right_obj.hide_render = True
     spark.hide_render = True
     for d in right_dots:
         d.hide_render = True
     render_to(scene, "heart-left.png")
 
-    # 3. Right half only
     right_obj.hide_render = False
     spark.hide_render = False
     for d in right_dots:

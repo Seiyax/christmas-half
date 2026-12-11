@@ -246,7 +246,11 @@ export function createBoothHandler({
       }
 
       const mergedMeta = record.meta || payload.meta
-        ? { ...(record.meta || {}), ...(payload.meta?.to ? { to: payload.meta.to } : {}) }
+        ? {
+            ...(record.meta || {}),
+            ...(payload.meta?.to ? { to: payload.meta.to } : {}),
+            ...(payload.meta?.theme ? { theme: payload.meta.theme } : {}),
+          }
         : null;
 
       const updated = {

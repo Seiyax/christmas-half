@@ -3,44 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>other half — christmas photo booth for two</title>
+    <title>other half — b&amp;w christmas photo booth for two</title>
     <meta
       name="description"
-      content="take your half of 4 minimalist christmas photos to the chorus, share your christmas qr pass, and your person finishes every pose from anywhere."
+      content="Shoot your half of four black &amp; white Christmas poses to the chorus, pass the Christmas QR card, and let your person finish every pose and choose the holiday frame."
     />
-    <meta name="theme-color" content="#9E1B26" />
+    <meta name="theme-color" content="#B82924" />
 
     <!-- Open Graph / Social Cards -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="i wrapped half a christmas photo for you ♥" />
-    <meta property="og:description" content="scan your christmas qr pass &amp; finish our 4 poses in other half." />
+    <meta property="og:title" content="i wrapped half a b&amp;w christmas strip for you" />
+    <meta property="og:description" content="Scan your Christmas QR pass to shoot the other half and choose the holiday frame." />
     <meta property="og:image" content="assets/img/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="i wrapped half a christmas photo for you ♥" />
-    <meta name="twitter:description" content="scan your christmas qr pass &amp; finish our 4 poses in other half." />
+    <meta name="twitter:title" content="i wrapped half a b&amp;w christmas strip for you" />
+    <meta name="twitter:description" content="Scan your Christmas QR pass to shoot the other half and choose the holiday frame." />
     <meta name="twitter:image" content="assets/img/og-card.png" />
 
-    <!-- PWA & 3D Blender Icons -->
+    <!-- PWA & Heirloom Blender 3D Icons -->
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" href="assets/img/icon-192.png" />
     <link rel="apple-touch-icon" href="assets/img/icon-192.png" />
 
-    <!-- Preload hero Blender 3D assets -->
+    <!-- Preload hero Blender 3D heirloom figurines & emblem -->
     <link rel="preload" as="image" href="assets/img/3d/mascot-wave.png" />
     <link rel="preload" as="image" href="assets/img/3d/mistletoe.png" />
     <link rel="preload" as="image" href="assets/img/3d/brand-logo.png" />
 
-    <!-- Minimalist editorial sans + warm rounded display + handwritten script -->
+    <!-- Monocle Editorial Serif + Precision UI Sans + Tabular Darkroom Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Modular zero-build stylesheets -->
+    <!-- Modular Zero-Build Stylesheets -->
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/layout.css" />
     <link rel="stylesheet" href="assets/css/booth.css" />
@@ -48,233 +48,305 @@
     <link rel="stylesheet" href="assets/css/effects.css" />
   </head>
   <body>
-    <!-- Minimalist Velvet Christmas Curtain Opening Transition -->
+    <!-- Darkroom Aperture Curtain Opening Transition -->
     <div id="curtain" aria-hidden="true">
       <div class="curtain-half left"></div>
       <div class="curtain-half right"></div>
     </div>
 
-    <!-- Shared Canvas for Gentle Snowfall + Subtle Sparkles -->
+    <!-- Subtle Ambient Snowfall & Shutter Sparkle Canvas -->
     <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-    <!-- Delicate Champagne-Gold & Ruby Fairy Lights Garland -->
-    <div id="garland" class="garland" aria-hidden="true"></div>
+    <!-- Persistent Full-Fledged Studio Web App Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <a class="brand-lockup" href="./" aria-label="other half studio home">
+          <span id="brandLogo"></span>
+          <span id="brandName" class="brand-wordmark">other half</span>
+        </a>
+        <span class="spec-tag" aria-label="Film stock Black and White 400 ISO">B&amp;W 400</span>
+      </div>
 
-    <!-- Minimalist Top Bar -->
-    <header class="topbar">
-      <a class="brand-pill" href="./" aria-label="other half home">
-        <span id="brandLogo"></span>
-        <span id="brandName">other half</span>
-      </a>
+      <!-- Center Live Studio Workflow Progress Rail -->
+      <nav id="stepRail" class="step-rail" aria-label="Studio progress">
+        <div class="step-item active" data-step="1">
+          <span class="step-num">01</span>
+          <span class="step-lbl">Capture</span>
+        </div>
+        <span class="step-sep" aria-hidden="true"></span>
+        <div class="step-item" data-step="2">
+          <span class="step-num">02</span>
+          <span class="step-lbl">QR Pass</span>
+        </div>
+        <span class="step-sep" aria-hidden="true"></span>
+        <div class="step-item" data-step="3">
+          <span class="step-num">03</span>
+          <span class="step-lbl">Frame &amp; Print</span>
+        </div>
+      </nav>
+
+      <!-- Right Studio App Controls -->
       <div class="topbar-actions">
         <button
           type="button"
+          id="camModeBtn"
+          class="app-btn"
+          aria-pressed="false"
+          title="Switch between Webcam and Virtual Studio Cam (no camera required)"
+        >
+          <img class="ico-3d pill-ico" src="assets/img/3d/ico-virtual-cam.png" alt="" aria-hidden="true" />
+          <span id="camModeLabel">webcam</span>
+        </button>
+
+        <button
+          type="button"
+          id="archiveBtn"
+          class="app-btn"
+          aria-expanded="false"
+          aria-controls="archiveDrawer"
+          aria-label="Open keepsake strips archive"
+        >
+          <img class="ico-3d pill-ico" src="assets/img/3d/ico-history.png" alt="" aria-hidden="true" />
+          <span class="btn-hide-xs">archive</span>
+          <span id="archiveCount" class="count-badge" hidden>0</span>
+        </button>
+
+        <button
+          type="button"
           id="muteBtn"
-          class="icon-pill"
+          class="app-btn"
           aria-pressed="false"
           aria-label="Toggle sound effects and music"
         >
           <img class="ico-3d pill-ico" src="assets/img/3d/ico-bell.png" alt="" aria-hidden="true" />
-          <span>sound</span>
+          <span class="btn-hide-xs">sound</span>
         </button>
       </div>
     </header>
 
-    <!-- Main 3-Column Editorial Booth Experience -->
+    <!-- Subtle Editorial Brass & Lacquer Fairy-Light Wire tucked cleanly beneath app header -->
+    <div id="garland" class="garland" aria-hidden="true"></div>
+
+    <!-- Main 3-Column Architectural Studio Workspace -->
     <main id="page">
-      <!-- Left Column: Mascots, Minimalist Headline, Steps, Setup OR Cute Christmas QR Pass -->
-      <section class="intro" aria-label="Booth controls">
+      <!-- Left Column: Heirloom Figurines, Editorial Type, Setup OR Frame Studio OR Christmas QR Pass -->
+      <section class="intro" aria-label="Studio controls">
         <div id="mascotStage" class="mascot-stage stagger-in" style="--d:0"></div>
 
+        <p id="kicker" class="editorial-kicker stagger-in" style="--d:1">EDITION NO. 25 · B&amp;W 400 ISO</p>
+
         <h1 id="title" class="stagger-in" style="--d:1">
-          <span class="l">4 poses.</span>
-          <span class="l">1 christmas song.</span>
-          <span class="l">2 halves.</span>
+          <span class="l">Four poses.</span>
+          <span class="l">One chorus.</span>
+          <span class="l">Two halves.</span>
         </h1>
         <p class="sub stagger-in" id="sub" style="--d:2"></p>
 
-        <!-- Minimalist 3-Step Inline Pill Strip with Porcelain 3D Icons -->
-        <div id="onboarding" class="onboarding stagger-in" style="--d:3" aria-label="How it works"></div>
-
-        <!-- Pre-Shoot Setup Panel -->
-        <div id="setupCard" class="setup-card stagger-in" style="--d:4">
-          <div id="hostFilterRow" class="setup-row">
-            <span class="setup-label">
-              <span class="label-with-ico">
-                <img class="ico-3d label-ico" src="assets/img/3d/ico-film-bw.png" alt="" aria-hidden="true" />
-                film look
-              </span>
+        <!-- Pre-Shoot Studio Setup (No Film Picker — always B&W; No Frame Picker for Host!) -->
+        <div id="setupCard" class="editorial-block stagger-in" style="--d:3">
+          <div class="spec-row">
+            <span class="spec-key">
+              <img class="ico-3d label-ico" src="assets/img/3d/ico-film-bw.png" alt="" aria-hidden="true" />
+              Film Stock
             </span>
-            <div id="filterChips" class="chip-row" role="group" aria-label="Choose film look"></div>
+            <span class="spec-val">Silver B&amp;W · 400 ISO (Locked)</span>
           </div>
 
-          <div id="hostThemeRow" class="setup-row">
-            <span class="setup-label">
-              <span class="label-with-ico">
-                <img class="ico-3d label-ico" src="assets/img/3d/ico-theme-holly.png" alt="" aria-hidden="true" />
-                strip frame
-              </span>
-            </span>
-            <div id="themeChips" class="chip-row" role="group" aria-label="Choose strip frame theme"></div>
-          </div>
-
-          <div id="hostNamesRow" class="setup-row">
-            <span class="setup-label">
-              <span class="label-with-ico">
-                <img class="ico-3d label-ico" src="assets/img/3d/ico-pen.png" alt="" aria-hidden="true" />
-                names (optional)
-              </span>
+          <div id="hostNamesRow" class="field-group">
+            <span class="field-label">
+              <img class="ico-3d label-ico" src="assets/img/3d/ico-pen.png" alt="" aria-hidden="true" />
+              Print Inscription <span class="opt-tag">(optional)</span>
             </span>
             <div class="name-inputs">
               <input
                 id="fromNameInput"
-                class="input-pill"
+                class="editorial-input"
                 type="text"
                 maxlength="20"
-                placeholder="from"
+                placeholder="From your name"
                 aria-label="Your name"
                 autocomplete="given-name"
               />
               <input
                 id="toNameInput"
-                class="input-pill"
+                class="editorial-input"
                 type="text"
                 maxlength="20"
-                placeholder="to"
+                placeholder="For their name"
                 aria-label="Friend's name"
               />
             </div>
           </div>
 
-          <div id="guestNameRow" class="setup-row" hidden>
-            <span class="setup-label">
-              <span class="label-with-ico">
-                <img class="ico-3d label-ico" src="assets/img/3d/ico-pen.png" alt="" aria-hidden="true" />
-                sign the strip (optional)
-              </span>
+          <div id="guestNameRow" class="field-group" hidden>
+            <span class="field-label">
+              <img class="ico-3d label-ico" src="assets/img/3d/ico-pen.png" alt="" aria-hidden="true" />
+              Sign the Strip <span class="opt-tag">(optional)</span>
             </span>
             <div class="name-inputs single">
               <input
                 id="guestNameInput"
-                class="input-pill"
+                class="editorial-input"
                 type="text"
                 maxlength="20"
-                placeholder="your name for the strip"
+                placeholder="Your name for the print footer"
                 aria-label="Your name"
                 autocomplete="given-name"
               />
             </div>
           </div>
 
+          <!-- Camera / Virtual Studio Cam Status Strip -->
           <div id="camCheckBar" class="cam-check-bar" role="status" aria-live="polite">
             <span class="cam-check-text">
               <span class="dot" aria-hidden="true"></span>
-              <span id="camCheckMsg">starting camera…</span>
+              <span id="camCheckMsg">Initializing lens…</span>
             </span>
-            <button type="button" id="retryCamBtn" class="btn small ghost" hidden>try again</button>
+            <div class="cam-bar-actions">
+              <button type="button" id="useVirtualCamBtn" class="btn-inline" hidden>virtual cam</button>
+              <button type="button" id="retryCamBtn" class="btn-inline" hidden>retry</button>
+            </div>
           </div>
         </div>
 
-        <!-- Ribbon Loading Indicator & Upload Progress -->
+        <!-- NEW: Second-Half Christmas Strip Frame Studio (shown AFTER the second half finishes taking photos!) -->
+        <div id="frameStudioCard" class="editorial-block frame-studio" hidden>
+          <div class="field-group">
+            <span class="field-label">
+              <img class="ico-3d label-ico" src="assets/img/3d/ico-strip.png" alt="" aria-hidden="true" />
+              Select Christmas Strip Frame
+            </span>
+            <div id="framePickerList" class="frame-picker-grid" role="radiogroup" aria-label="Choose Christmas strip frame"></div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">
+              <img class="ico-3d label-ico" src="assets/img/3d/ico-pen.png" alt="" aria-hidden="true" />
+              Strip Signature <span class="opt-tag">(optional)</span>
+            </span>
+            <input
+              id="frameSignInput"
+              class="editorial-input"
+              type="text"
+              maxlength="20"
+              placeholder="Your name for the print inscription"
+              aria-label="Your name on the finished strip"
+            />
+          </div>
+
+          <div class="frame-studio-actions">
+            <button type="button" id="confirmFrameBtn" class="btn primary primary-sheen">
+              <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-gift.png" alt="" aria-hidden="true" />
+              <span>print &amp; send strip</span>
+            </button>
+            <button type="button" id="guestRetakeBtn" class="btn link">retake poses</button>
+          </div>
+        </div>
+
+        <!-- Darkroom Loading Indicator & Upload Progress -->
         <div id="ribbonLoader" class="ribbon-loader" hidden>
           <span class="ribbon-spinner" aria-hidden="true"></span>
-          <span>wrapping your christmas qr pass…</span>
+          <span>Developing &amp; wrapping your parcel…</span>
         </div>
         <div id="uploadProgress" class="upload-progress" hidden aria-label="Upload progress">
           <div id="uploadProgressFill" class="upload-progress-fill"></div>
         </div>
 
-        <!-- QR-Only Cute Minimalist Christmas Gift Pass (No visible link!) -->
+        <!-- QR-Only Archival Christmas Gift Pass (ZERO visible share URL!) -->
         <div id="shareCard" class="share-card" hidden>
           <div id="qrCardWrap" class="qr-pass-frame">
             <canvas
               id="qrCardCanvas"
               width="900"
               height="1120"
-              aria-label="Christmas QR gift pass — scan to finish the 4 poses"
+              aria-label="Christmas QR gift pass — scan to shoot the second half and choose the holiday frame"
             ></canvas>
           </div>
           <div class="qr-actions">
-            <button type="button" id="shareQrBtn" class="btn primary-sheen">
+            <button type="button" id="shareQrBtn" class="btn primary primary-sheen">
               <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-share.png" alt="" aria-hidden="true" />
               <span>share qr</span>
             </button>
-            <button type="button" id="downloadQrBtn" class="btn pine">
+            <button type="button" id="downloadQrBtn" class="btn spruce">
               <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-download.png" alt="" aria-hidden="true" />
               <span>download qr</span>
             </button>
           </div>
+          <button type="button" id="simGuestBtn" class="btn ghost full-width" hidden>
+            <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-virtual-cam.png" alt="" aria-hidden="true" />
+            <span>test second half in new tab ↗</span>
+          </button>
         </div>
 
-        <!-- Primary Action Buttons -->
-        <div class="controls stagger-in" style="--d:5">
-          <button type="button" id="startBtn" class="btn primary-sheen">
-            <span id="startBtnLabel">start booth</span>
+        <!-- Primary Action Row -->
+        <div class="controls stagger-in" style="--d:4">
+          <button type="button" id="startBtn" class="btn primary primary-sheen">
             <img class="ico-3d btn-ico" src="assets/img/3d/ico-camera.png" alt="" aria-hidden="true" />
+            <span id="startBtnLabel">enter booth</span>
           </button>
-          <button type="button" id="retryUploadBtn" class="btn pine" hidden>retry sending</button>
+          <button type="button" id="retryUploadBtn" class="btn spruce" hidden>retry sending</button>
           <button type="button" id="retakeBtn" class="btn link" hidden>retake</button>
-          <button type="button" id="newBtn" class="btn" hidden>start your own</button>
+          <button type="button" id="newBtn" class="btn primary" hidden>new booth</button>
         </div>
 
         <div id="hint" role="status" aria-live="polite"></div>
         <p id="privacyNote" class="privacy-line"></p>
       </section>
 
-      <!-- Center Column: Minimalist Velvet Christmas Photo Booth Cabinet & 4-Frame Live Strip -->
-      <section class="booth stagger-in" style="--d:3" aria-label="Photo booth stage">
+      <!-- Center Column: Physical Walnut & Lacquer Analog Photobooth Stage -->
+      <section class="booth stagger-in" style="--d:2" aria-label="Black and white photo booth stage">
         <div id="boothCabinet" class="booth-cabinet tilt-3d" data-theme="holly">
-          <!-- Minimalist Snow Dusting on Booth Top Rim -->
-          <svg class="booth-snowcap" viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Subtle Winter Snow Dusting along Top Rim -->
+          <svg class="booth-snowcap" viewBox="0 0 360 20" preserveAspectRatio="none" aria-hidden="true">
             <path
-              d="M0 15 Q32 4 68 12 T140 10 T222 12 T298 9 T360 15 L360 22 L0 22 Z"
-              fill="#FFFFFF"
+              d="M0 14 Q36 4 74 11 T152 9 T234 11 T304 8 T360 14 L360 20 L0 20 Z"
+              fill="#FAF8F2"
               opacity="0.96"
             />
           </svg>
 
-          <!-- Hanging Blender 3D Mistletoe / Holly Sprig -->
+          <!-- Hanging Blender 3D Nordic Spruce Topper -->
           <div id="mistletoeWrap" class="mistletoe-wrap"></div>
 
           <div class="stripwrap">
-            <!-- Minimalist Pine Washi Accent -->
+            <!-- Archival Linen Masking Tab -->
             <div class="washi-tape" aria-hidden="true"></div>
 
             <div class="bstrip" id="bstrip" data-theme="holly">
               <div class="slot">
                 <canvas width="480" height="240"></canvas>
-                <!-- Live Camera Frame hops through slots 0..3 -->
+                <!-- Live B&W Camera Frame hops through slots 0..3 -->
                 <div class="frame" id="frame">
                   <div class="half l" id="halfL">
                     <canvas class="still" width="720" height="720"></canvas>
-                    <div class="empty">your half</div>
+                    <div class="empty">first half</div>
                     <video id="cam" playsinline webkit-playsinline muted autoplay></video>
                   </div>
                   <div class="half r" id="halfR">
                     <canvas class="still" width="720" height="720"></canvas>
-                    <div class="empty">their half</div>
+                    <div class="empty">other half</div>
                   </div>
                   <div class="seam" aria-hidden="true"></div>
                   <canvas id="grain" width="160" height="120" aria-hidden="true"></canvas>
                   <div class="vig" aria-hidden="true"></div>
 
-                  <!-- Dotted Heart Guide for Pose 1 -->
+                  <!-- Dotted Heart Alignment Guide on Pose 1 -->
                   <div id="heartGuide" aria-hidden="true">
                     <svg viewBox="-1.15 -1.1 2.3 2.2">
                       <path
                         d="M0 .9C-.3 .55 -1.05 .1 -1 -.35C-.95 -.85 -.3 -1 0 -.55C.3 -1 .95 -.85 1 -.35C1.05 .1 .3 .55 0 .9Z"
                         fill="none"
-                        stroke="#FFFFFF"
+                        stroke="#FAF8F2"
                         stroke-opacity="0.88"
-                        stroke-width="2.4"
-                        stroke-dasharray="7 6"
+                        stroke-width="2.2"
+                        stroke-dasharray="6 5"
                         stroke-linecap="round"
                         vector-effect="non-scaling-stroke"
                       />
                     </svg>
                   </div>
 
-                  <!-- Blender 3D Unfolding Pillow-Heart -->
+                  <!-- Blender 3D Unfolding Lacquer Heart -->
                   <div id="heartWrap" aria-hidden="true">
                     <canvas id="heartC" width="360" height="360"></canvas>
                     <div class="ph">
@@ -283,7 +355,7 @@
                     </div>
                   </div>
 
-                  <div id="count" aria-hidden="true">1/4</div>
+                  <div id="count" aria-hidden="true">01/04</div>
                   <div id="big" aria-hidden="true"></div>
                   <div id="bar" aria-hidden="true"></div>
                   <div id="sflash" aria-hidden="true"></div>
@@ -294,24 +366,24 @@
               <div class="slot"><canvas width="480" height="240"></canvas></div>
 
               <div class="strip-mini-footer">
-                <span id="stripMiniLeft">2 halves</span>
-                <span>other half ♥</span>
+                <span id="stripMiniLeft">two halves</span>
+                <span class="strip-mini-brand">other half</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Right Column: Animated Song Lyrics (STRICTLY beside photobooth) OR Waiting 3D Gift -->
-      <section class="side" aria-label="Animated lyrics and waiting status">
+      <!-- Right Column: Animated Editorial Side Lyrics (STRICTLY beside booth) OR Waiting Keepsake Parcel -->
+      <section class="side" aria-label="Animated lyrics and studio status">
         <!-- Animated Word-Synced Side Lyrics Panel -->
-        <aside class="lyrics-stage" id="lyricsStage" hidden aria-label="Song lyrics">
+        <aside class="lyrics-stage" id="lyricsStage" hidden aria-label="Now playing chorus lyrics">
           <div class="lyrics-head">
             <div class="lyrics-song">
               <img class="ico-3d lyrics-ico" src="assets/img/3d/ico-music.png" alt="" aria-hidden="true" />
               <div class="lyrics-song-meta">
                 <span class="lyrics-song-title">Last Christmas</span>
-                <span class="lyrics-song-sub">now playing · chorus</span>
+                <span class="lyrics-song-sub">CHORUS · 108 BPM</span>
               </div>
             </div>
             <div class="beat-eq" aria-hidden="true">
@@ -322,7 +394,7 @@
           <div class="lyrics-list" id="lyricsList" aria-live="polite"></div>
 
           <div class="lyrics-foot">
-            <span class="pose-badge" id="poseBadge">pose 1 / 4</span>
+            <span class="pose-badge" id="poseBadge">01 / 04</span>
             <div class="segs" id="segs" aria-hidden="true">
               <i><b></b></i>
               <i><b></b></i>
@@ -332,48 +404,81 @@
           </div>
         </aside>
 
-        <!-- Articulated 3D Wrapped Gift Card (waiting for guest to scan QR) -->
+        <!-- Articulated 3D Archival Linen Keepsake Box (waiting for second half to scan QR) -->
         <div class="gift-card" id="giftCard" hidden>
           <div id="giftBoxSlot"></div>
-          <p class="gift-card-title">waiting for them to scan</p>
+          <p class="gift-card-kicker">AWAITING SECOND HALF</p>
+          <p class="gift-card-title">Parcel sealed &amp; listening</p>
           <p class="gift-card-sub">
             <span class="live-dot" aria-hidden="true"></span>
-            unwraps automatically once they finish
+            Unwraps automatically when they print
           </p>
         </div>
+
+        <!-- Subtle Editorial Guide Note shown during Guest Frame Studio -->
+        <aside class="frame-guide-note" id="frameGuideNote" hidden aria-label="Frame selection note">
+          <span class="editorial-kicker">ATELIER NOTE</span>
+          <p class="frame-guide-copy">
+            Both halves receive the exact holiday frame you choose here. You can still switch frames or export a 2×2 contact sheet after printing.
+          </p>
+        </aside>
       </section>
     </main>
+
+    <!-- Studio Keepsake Archive Slide-Over Drawer -->
+    <div id="archiveScrim" class="drawer-scrim" hidden></div>
+    <aside id="archiveDrawer" class="archive-drawer" role="dialog" aria-modal="true" aria-label="Your studio archive" hidden>
+      <div class="drawer-head">
+        <div>
+          <span class="editorial-kicker">STUDIO FOLIO</span>
+          <h3 class="drawer-title">Recent Sessions</h3>
+        </div>
+        <button type="button" id="archiveCloseBtn" class="app-btn" aria-label="Close archive">close</button>
+      </div>
+      <div id="archiveList" class="archive-list"></div>
+      <div class="drawer-foot">
+        <button type="button" id="archiveNewBtn" class="btn primary small">new booth</button>
+        <button type="button" id="archiveClearBtn" class="btn link small">clear history</button>
+      </div>
+    </aside>
 
     <!-- Page Flash Overlay -->
     <div id="flash" aria-hidden="true"></div>
 
-    <!-- Results Section: Printing Booth, 3D Satin Bow, Strip / 2x2 Grid Switcher & Actions -->
-    <section id="results" hidden aria-live="polite" aria-label="Finished christmas photo strip">
+    <!-- Results Section: Darkroom Strip Printer, Live Frame Switcher, 2x2 Contact Sheet & Exports -->
+    <section id="results" hidden aria-live="polite" aria-label="Finished black and white christmas photo strip">
       <div class="rl">
         <div id="resultMascotStage" class="mascot-stage"></div>
+        <span class="editorial-kicker">DARKROOM PRINT · COMPLETE</span>
         <h2>
-          <span class="l">your christmas</span>
-          <span class="l accent">strip ♥</span>
+          <span class="l">Your Christmas</span>
+          <span class="l accent">keepsake strip.</span>
         </h2>
         <p id="printNote" class="pnote"></p>
 
-        <div class="layout-switch" role="group" aria-label="Choose layout">
+        <!-- Live Frame Editor on Results (either person can also switch frames before saving!) -->
+        <div class="result-frame-wrap">
+          <span class="field-label">Christmas Frame</span>
+          <div id="resultThemeChips" class="result-theme-row" role="group" aria-label="Switch Christmas strip frame"></div>
+        </div>
+
+        <div class="layout-switch" role="group" aria-label="Choose print format">
           <button type="button" id="layoutStripBtn" class="active" aria-pressed="true">
             <img class="ico-3d switch-ico" src="assets/img/3d/ico-strip.png" alt="" aria-hidden="true" />
             <span>strip</span>
           </button>
           <button type="button" id="layoutGridBtn" aria-pressed="false">
             <img class="ico-3d switch-ico" src="assets/img/3d/ico-grid.png" alt="" aria-hidden="true" />
-            <span>2×2 grid</span>
+            <span>2×2 sheet</span>
           </button>
         </div>
 
         <div class="acts">
-          <button type="button" id="shareStripBtn" class="btn primary-sheen">
+          <button type="button" id="shareStripBtn" class="btn primary primary-sheen">
             <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-share.png" alt="" aria-hidden="true" />
             <span>share strip</span>
           </button>
-          <button type="button" id="saveStripBtn" class="btn pine">
+          <button type="button" id="saveStripBtn" class="btn spruce">
             <img class="ico-3d btn-ico-sm" src="assets/img/3d/ico-download.png" alt="" aria-hidden="true" />
             <span>save png</span>
           </button>
@@ -382,7 +487,7 @@
             <span>replay</span>
           </button>
           <button type="button" id="resendBtn" class="btn ghost small" hidden>retry sending</button>
-          <button type="button" id="againBtn" class="btn link">start your own</button>
+          <button type="button" id="againBtn" class="btn link">new booth</button>
         </div>
         <div id="shareNote" role="status" aria-live="polite"></div>
       </div>
@@ -393,7 +498,7 @@
           <i class="rod l" aria-hidden="true"></i>
           <i class="rod r" aria-hidden="true"></i>
           <div class="plate">
-            <span class="mark" id="plateMark">other half ♥</span>
+            <span class="mark" id="plateMark">other half</span>
             <i class="slit" aria-hidden="true"></i>
             <i class="led" aria-hidden="true"></i>
           </div>
@@ -412,9 +517,9 @@
           <div class="base" aria-hidden="true"></div>
         </div>
 
-        <!-- Optional 2x2 Grid Card View -->
+        <!-- 2x2 Contact Sheet Preview -->
         <div id="gridPreviewWrap" class="grid-preview-wrap tilt-3d" hidden>
-          <canvas id="gridPreviewCanvas" tabindex="0" role="button" aria-label="Open 2 by 2 photo grid"></canvas>
+          <canvas id="gridPreviewCanvas" tabindex="0" role="button" aria-label="Open 2 by 2 contact sheet"></canvas>
         </div>
       </div>
     </section>
@@ -423,7 +528,7 @@
     <div id="lightModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Zoomed photo strip" hidden>
       <canvas id="lightC"></canvas>
       <div class="lacts">
-        <button type="button" id="lightSave" class="btn">save png</button>
+        <button type="button" id="lightSave" class="btn primary">save png</button>
         <button type="button" id="lightClose" class="btn ghost">close</button>
       </div>
     </div>
@@ -433,13 +538,13 @@
       <div class="replay-box">
         <h3 class="replay-title">
           <img class="ico-3d label-ico" src="assets/img/3d/ico-sparkle.png" alt="" aria-hidden="true" />
-          christmas booth replay
+          Darkroom Strip Replay
         </h3>
         <canvas id="replayCanvas" width="960" height="480"></canvas>
         <p id="replayCaption" class="replay-caption"></p>
         <div class="replay-acts">
-          <button type="button" id="replayAgainBtn" class="btn small pine">replay again</button>
-          <button type="button" id="replaySaveBtn" class="btn small">save replay (.webm)</button>
+          <button type="button" id="replayAgainBtn" class="btn small spruce">replay again</button>
+          <button type="button" id="replaySaveBtn" class="btn small primary">save replay (.webm)</button>
           <button type="button" id="replayCloseBtn" class="btn small ghost">close</button>
         </div>
       </div>

@@ -1,37 +1,40 @@
 /**
  * other half — Central Configuration
  * ===================================
- * Minimalist Christmas Edition:
- *   - Plays the uploaded chorus ("Last Christmas, I gave you my heart...")
- *     from `assets/audio/song.m4a` synced to animated side lyrics
- *   - QR-only cute Christmas Gift Pass sharing (downloadable & shareable PNG)
- *   - Blender 5.3 Cycles 3D porcelain & champagne-gold assets
+ * Analog Darkroom Print-Atelier Edition:
+ *   - Film look is always timeless silver-gelatin B&W (400 ISO)
+ *   - Christmas strip frame is chosen by the second half after finishing their 4 photos
+ *   - Built-in Virtual Studio Cam fallback for cam-less PC testing
+ *   - Plays the uploaded chorus ("Last Christmas, I gave you my heart...") with animated side lyrics
+ *   - QR-only Christmas Gift Pass sharing (downloadable & shareable PNG, zero visible link)
+ *   - Brand-new Blender 5.3 heirloom ceramic & turned-wood figurines ("Nori & Kip")
  */
 
 export const CONFIG = {
   /* ---- Brand & SEO ---- */
   brand: 'other half',
-  tagline: 'minimalist christmas photo booth for two',
-  pageTitle: 'other half — christmas photo booth for two',
+  tagline: 'analog b&w christmas photo booth for two',
+  pageTitle: 'other half — b&w christmas photo booth for two',
   waitingDoneTitle: 'your christmas strip is ready · other half',
 
-  /* ---- Minimalist Luxury Christmas Palette (WCAG AA verified) ---- */
+  /* ---- Monocle Editorial × Darkroom Print Atelier Palette ---- */
   palette: {
-    candyRed: '#C92732',
-    cranberry: '#9E1B26',
-    pine: '#164234',
-    pineDeep: '#0E2E24',
-    mint: '#CFE6DB',
-    blush: '#F7D5DC',
-    cream: '#FDFBF7',
-    paper: '#FFFFFF',
-    gold: '#D4A138',
-    goldDeep: '#9D7218',
-    ink: '#1F181C',
-    inkSoft: '#6B5C63',
+    candyRed: '#B82924',
+    cranberry: '#8E1C18',
+    pine: '#1E3F32',
+    pineDeep: '#132A21',
+    mint: '#DCE4DC',
+    blush: '#EADCD5',
+    cream: '#F2EFE7',
+    paper: '#FAF8F2',
+    gold: '#B89347',
+    goldDeep: '#8A6B2C',
+    ink: '#1A1918',
+    inkSoft: '#66625B',
+    rule: '#CFC9BA',
   },
 
-  /* ---- Blender 5.3 Cycles 3D Asset Manifest ---- */
+  /* ---- Brand-New Blender 5.3 Heirloom 3D Asset Manifest ---- */
   assets3d: {
     logo: 'assets/img/3d/brand-logo.png',
     mistletoe: 'assets/img/3d/mistletoe.png',
@@ -55,6 +58,9 @@ export const CONFIG = {
     },
     icons: {
       camera: 'assets/img/3d/ico-camera.png',
+      virtualCam: 'assets/img/3d/ico-virtual-cam.png',
+      history: 'assets/img/3d/ico-history.png',
+      filmBw: 'assets/img/3d/ico-film-bw.png',
       qr: 'assets/img/3d/ico-qr.png',
       download: 'assets/img/3d/ico-download.png',
       share: 'assets/img/3d/ico-share.png',
@@ -86,11 +92,10 @@ export const CONFIG = {
     offsetSec: 0.45,
     shotBeats: [7, 15, 23, 30],
     endBeat: 31,
-    // Exact beat timestamps aligned to assets/audio/song.m4a (0:17.6–0:35.7 chorus clip)
     shotsOverride: [4.15, 8.75, 13.35, 17.15],
     endOverride: 17.85,
     audioSrc: 'assets/audio/song.m4a',
-    useSynthJingle: true, // Graceful fallback if browser blocks external audio
+    useSynthJingle: true,
     countdownStepMs: 760,
   },
 
@@ -101,7 +106,6 @@ export const CONFIG = {
     "I'll give it to someone special",
   ],
 
-  // Word-by-word timestamps (seconds from start of song.m4a) for animated side lyrics!
   lyricsTimeline: [
     {
       start: 0.35,
@@ -172,75 +176,54 @@ export const CONFIG = {
     mediapipeTimeoutMs: 2800,
   },
 
-  /* ---- Film Looks ---- */
-  filters: [
-    {
-      id: 'bw',
-      label: 'Classic B&W',
-      icon3d: 'assets/img/3d/ico-film-bw.png',
-      previewCss: 'grayscale(1) contrast(1.18) brightness(0.94)',
-      description: 'timeless silver booth film',
-    },
-    {
-      id: 'warm',
-      label: 'Warm',
-      icon3d: 'assets/img/3d/ico-film-warm.png',
-      previewCss: 'sepia(0.24) saturate(1.14) contrast(1.06) brightness(1.02)',
-      description: 'candlelit winter warmth',
-    },
-    {
-      id: 'rosy',
-      label: 'Rosy',
-      icon3d: 'assets/img/3d/ico-film-rosy.png',
-      previewCss: 'sepia(0.12) hue-rotate(-12deg) saturate(1.18) brightness(1.04)',
-      description: 'soft rose winter glow',
-    },
-    {
-      id: 'snowy',
-      label: 'Snowy',
-      icon3d: 'assets/img/3d/ico-film-snowy.png',
-      previewCss: 'saturate(0.88) hue-rotate(10deg) contrast(1.08) brightness(1.05)',
-      description: 'crisp snow twilight',
-    },
-  ],
+  /* ---- Locked Silver-Gelatin B&W Film ---- */
+  filmStock: {
+    id: 'bw',
+    label: 'Silver B&W · 400 ISO',
+    previewCss: 'grayscale(1) contrast(1.22) brightness(0.96)',
+  },
   defaultFilter: 'bw',
 
-  /* ---- Strip Frame Themes ---- */
+  /* ---- Christmas Strip Frames (chosen by the other half after finishing capture!) ---- */
   themes: [
     {
-      id: 'snowflakes',
-      label: 'Frost',
-      icon3d: 'assets/img/3d/ico-film-snowy.png',
-      paperBg: '#FFFFFF',
-      accent: '#2D6B82',
-      accentSoft: '#E3F2F8',
-      borderStyle: 'scalloped',
+      id: 'holly',
+      label: 'Spruce & Berry',
+      note: 'Archival ivory paper with Nordic spruce rule',
+      icon3d: 'assets/img/3d/ico-theme-holly.png',
+      paperBg: '#FAF8F2',
+      accent: '#1E3F32',
+      accentSoft: '#B82924',
+      borderStyle: 'editorial',
     },
     {
-      id: 'holly',
-      label: 'Holly',
-      icon3d: 'assets/img/3d/ico-theme-holly.png',
-      paperBg: '#FDFBF7',
-      accent: '#164234',
-      accentSoft: '#B8202B',
-      borderStyle: 'torn',
+      id: 'snowflakes',
+      label: 'Winter Frost',
+      note: 'Bright snow stock with frost crystal marks',
+      icon3d: 'assets/img/3d/ico-film-snowy.png',
+      paperBg: '#F9FBFD',
+      accent: '#2D5868',
+      accentSoft: '#DCE9EE',
+      borderStyle: 'scalloped',
     },
     {
       id: 'candycane',
       label: 'Peppermint',
+      note: 'Crisp lacquer-red holiday diagonal trim',
       icon3d: 'assets/img/3d/ico-theme-candy.png',
-      paperBg: '#FFFFFF',
-      accent: '#C92732',
-      accentSoft: '#FADCE1',
+      paperBg: '#FAF8F4',
+      accent: '#B82924',
+      accentSoft: '#F3DFDD',
       borderStyle: 'candy',
     },
     {
       id: 'gingerbread',
-      label: 'Ginger',
+      label: 'Heirloom Oak',
+      note: 'Warm cream linen stock with brass stitch border',
       icon3d: 'assets/img/3d/ico-theme-ginger.png',
-      paperBg: '#F8EFE3',
-      accent: '#8D5229',
-      accentSoft: '#FFFFFF',
+      paperBg: '#EFE7D8',
+      accent: '#6F4A2C',
+      accentSoft: '#FAF8F2',
       borderStyle: 'stitched',
     },
   ],
@@ -270,104 +253,117 @@ export const CONFIG = {
     maxNameLength: 20,
   },
 
-  /* ---- Minimalist Holiday Microcopy ---- */
+  /* ---- Editorial Microcopy ---- */
   strings: {
-    privacyNote: 'private by default · auto-deletes 24h after completion (or 7 days unopened).',
-    demoBanner: 'demo mode · photos stay in this browser only',
-    offlineBanner: 'you look offline — your photos are safe, reconnect to send.',
+    privacyNote: 'Private by default — strips auto-delete 24h after completion (or 7 days unopened).',
+    demoBanner: 'Local studio mode · sessions stay in this browser',
+    offlineBanner: 'You appear offline — your photos are safe, reconnect to send.',
 
-    onboarding: [
-      { iconKey: 'camera', title: 'take your half' },
-      { iconKey: 'qr', title: 'share christmas qr' },
-      { iconKey: 'gift', title: 'unwrap strip' },
-    ],
-
-    emptyLeft: 'your half',
-    emptyRightHost: 'their half',
+    emptyLeft: 'first half',
+    emptyRightHost: 'other half',
     emptyRightGuest: 'you go here',
 
     views: {
       start: {
-        title: ['4 poses.', '1 christmas song.', '2 halves.'],
-        sub: 'take your half of 4 photos to the chorus, share your christmas qr card, and your person finishes every pose from anywhere.',
+        kicker: 'EDITION NO. 25 · B&W 400 ISO',
+        title: ['Four poses.', 'One chorus.', 'Two halves.'],
+        sub: 'Shoot your half in classic black & white to the chorus, pass the Christmas QR card, and let your person finish every pose and choose the holiday frame.',
       },
       shooting: {
-        title: ['sing & pose', 'on the beat'],
+        kicker: 'EXPOSURE LIVE · B&W 400',
+        title: ['Sing & pose', 'on the beat.'],
         sub: '',
       },
       saving: {
-        title: ['wrapping', 'your half'],
-        sub: 'creating your private christmas qr pass…',
+        kicker: 'DARKROOM DEVELOPING',
+        title: ['Wrapping', 'your half.'],
+        sub: 'Preparing your private Christmas QR gift pass…',
       },
       ready: {
-        title: ['your qr pass', 'is ready'],
-        sub: 'share or download this christmas qr card. when your person scans it, they’ll finish each pose to the same chorus.',
+        kicker: 'STEP 02 · CHRISTMAS QR PASS',
+        title: ['Your QR pass', 'is wrapped.'],
+        sub: 'Share or download this Christmas pass. When your person scans it, they’ll shoot the other half and pick the strip frame.',
       },
       waiting: {
-        title: ['waiting for them', 'to scan'],
-        sub: 'keep this tab open — your gift unwraps and prints automatically as soon as they finish.',
+        kicker: 'STEP 02 · AWAITING SECOND HALF',
+        title: ['Waiting for', 'your person.'],
+        sub: 'Keep this studio open — your keepsake parcel unwraps and prints automatically the moment they finish.',
       },
       gstart: {
-        title: ['your half', 'is waiting'],
-        sub: 'your person already snapped their side of 4 photos. each half appears on the beat — line up & finish the pose.',
+        kicker: 'SECOND HALF · B&W 400 ISO',
+        title: ['Your half', 'is waiting.'],
+        sub: 'Their side of four black & white poses is loaded. Match each pose on the chorus, then choose the Christmas strip frame together.',
+      },
+      gframe: {
+        kicker: 'STEP 03 · STRIP FRAME STUDIO',
+        title: ['Choose your', 'holiday frame.'],
+        sub: 'Both black & white halves are developed. Pick the Christmas print frame and signature before printing.',
       },
       gsaving: {
-        title: ['printing', 'your strip'],
-        sub: 'developing both halves together…',
+        kicker: 'DARKROOM PRINTER',
+        title: ['Printing', 'your strip.'],
+        sub: 'Binding both halves onto archival holiday stock…',
       },
       loading: {
-        title: ['unwrapping', 'their half'],
-        sub: 'opening your holiday booth…',
+        kicker: 'OPENING PARCEL',
+        title: ['Unwrapping', 'their half.'],
+        sub: 'Loading your private Christmas photo session…',
       },
       missing: {
-        title: ['this gift', 'has expired'],
-        sub: 'this qr pass is no longer available. ask for a new one or start your own booth.',
+        kicker: 'PARCEL EXPIRED',
+        title: ['This gift', 'has expired.'],
+        sub: 'This QR pass is no longer available. Ask for a fresh pass or open a new booth.',
       },
       error: {
-        title: ['couldn’t wrap', 'just yet'],
-        sub: 'your 4 photos are safely kept right here — check your connection and tap retry.',
+        kicker: 'CONNECTION PAUSED',
+        title: ['Couldn’t wrap', 'just yet.'],
+        sub: 'All four photos are safely held here — check your signal and retry.',
       },
     },
 
     buttons: {
-      startHost: 'start booth',
-      startGuest: 'finish poses',
+      startHost: 'enter booth',
+      startGuest: 'finish the poses',
+      confirmFrame: 'print & send strip',
       shareQr: 'share qr',
       downloadQr: 'download qr',
       retake: 'retake',
       retryUpload: 'retry sending',
-      startOwn: 'start your own',
+      startOwn: 'new booth',
       shareStrip: 'share strip',
       saveStrip: 'save png',
       replay: 'replay',
       layoutStrip: 'strip',
-      layoutGrid: '2×2 grid',
-      retryCamera: 'try again',
+      layoutGrid: '2×2 sheet',
+      retryCamera: 'retry cam',
+      useVirtualCam: 'virtual cam',
       soundOn: 'sound',
       soundOff: 'muted',
     },
 
     hints: {
-      camStarting: 'starting camera…',
-      camReady: 'camera ready',
-      camDim: 'a little dim — face a window or lamp',
-      camBright: 'looking bright & clear',
-      camDenied: 'camera permission was blocked — allow access and tap try again.',
-      camNotFound: 'no camera found on this device.',
-      camInUse: 'camera is in use by another app — close it and tap try again.',
-      camGeneric: 'couldn’t open camera — tap try again.',
-      audioFallback: 'playing on silent visual beats — follow the lyrics on the side.',
-      openingSlow: 'opening their half…',
-      uploading: 'wrapping your 4 halves…',
-      uploadFailed: 'connection hiccup — your photos are safe, tap retry.',
-      alreadyFinished: 'someone already finished this booth.',
-      qrSharedToast: 'christmas qr pass ready to send!',
-      qrSavedToast: 'saved christmas qr card!',
-      savedToast: 'saved your christmas strip!',
-      printPrinting: 'printing your strip…',
-      printDone: 'tap the strip to zoom in',
-      guestNotSent: 'strip printed here, but didn’t reach your person yet — tap retry.',
-      guestResent: 'sent! their gift is unwrapping now.',
+      camStarting: 'Initializing lens…',
+      camReady: 'Webcam ready · Silver B&W 400',
+      camDim: 'Low light — face a window or warm lamp',
+      camBright: 'Bright light · Silver B&W 400',
+      camVirtualAuto: 'No webcam detected — Virtual Studio Cam active',
+      camVirtualOn: 'Virtual Studio Cam active (test mode)',
+      camDenied: 'Camera blocked — allow access or switch to Virtual Studio Cam.',
+      camNotFound: 'No webcam found — switch to Virtual Studio Cam.',
+      camInUse: 'Webcam busy in another app — retry or use Virtual Studio Cam.',
+      camGeneric: 'Could not open webcam — retry or use Virtual Studio Cam.',
+      audioFallback: 'Silent beat mode — follow the lyrics on the right.',
+      openingSlow: 'Opening their half…',
+      uploading: 'Developing & uploading four B&W frames…',
+      uploadFailed: 'Connection hiccup — your frames are safe, tap retry.',
+      alreadyFinished: 'Someone has already completed this booth.',
+      qrSharedToast: 'Christmas QR pass ready to send',
+      qrSavedToast: 'Saved Christmas QR pass PNG',
+      savedToast: 'Saved archival Christmas strip',
+      printPrinting: 'Developing & feeding strip…',
+      printDone: 'Click the printed strip to inspect full size',
+      guestNotSent: 'Printed locally, but could not reach your person yet — tap retry.',
+      guestResent: 'Sent — their keepsake parcel is unwrapping now.',
     },
   },
 };

@@ -1,45 +1,48 @@
 /* ==========================================================================
-   other half — Minimalist Luxury Christmas Editorial Tokens
-   Warm Porcelain Ivory, Deep Evergreen Pine, Velvet Crimson & Champagne Gold
+   other half — Monocle Editorial × Analog Darkroom Print Atelier Tokens
+   Restricted archival palette · Zero AI gradients · Crisp 2px architectural grid
    ========================================================================== */
 
 :root {
-  --candy-red: #C92732;
-  --cranberry: #9E1B26;
-  --cranberry-dark: #7A121B;
-  --pine: #164234;
-  --pine-deep: #0E2E24;
-  --mint: #CFE6DB;
-  --mint-soft: #EEF6F1;
-  --blush: #F7D5DC;
-  --blush-soft: #FDF2F4;
-  --cream: #FDFBF7;
-  --paper: #FFFFFF;
-  --gold: #D4A138;
-  --gold-deep: #9D7218;
-  --ink: #1F181C;
-  --ink-soft: #6B5C63;
+  --candy-red: #B82924;
+  --cranberry: #8E1C18;
+  --cranberry-dark: #69120F;
+  --pine: #1E3F32;
+  --pine-deep: #132A21;
+  --mint: #DCE4DC;
+  --mint-soft: #E8EFE9;
+  --blush: #EADCD5;
+  --blush-soft: #F6ECE9;
+  --cream: #F2EFE7;
+  --cream-inset: #E8E3D7;
+  --paper: #FAF8F2;
+  --gold: #B89347;
+  --gold-deep: #8A6B2C;
+  --ink: #1A1918;
+  --ink-soft: #66625B;
+  --ink-muted: #8E897F;
 
-  --border-subtle: rgba(31, 24, 28, 0.085);
-  --border-strong: rgba(31, 24, 28, 0.14);
-  --glass: rgba(255, 255, 255, 0.78);
-  --glass-strong: rgba(255, 255, 255, 0.92);
+  --rule: #CFC9BA;
+  --rule-strong: #B5AE9D;
+  --header-bg: rgba(242, 239, 231, 0.90);
 
-  --font-display: "Fredoka", "Plus Jakarta Sans", ui-rounded, system-ui, -apple-system, sans-serif;
-  --font-hand: "Caveat", "Segoe Print", cursive, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
-  --radius-pill: 999px;
+  /* Strict radius grammar: sharp 2px for editorial chrome, real physical objects only use 6–10px */
+  --radius-ui: 2px;
+  --radius-obj: 8px;
 
-  --shadow-xs: 0 2px 8px rgba(31, 24, 28, 0.05);
-  --shadow-soft: 0 14px 36px rgba(31, 24, 28, 0.075), 0 2px 8px rgba(31, 24, 28, 0.04);
-  --shadow-elevated: 0 22px 54px rgba(31, 24, 28, 0.11), 0 4px 12px rgba(31, 24, 28, 0.05);
-  --shadow-sticker: drop-shadow(0 12px 22px rgba(31, 24, 28, 0.12));
+  --shadow-physical: 0 24px 52px rgba(26, 25, 24, 0.14), 0 4px 12px rgba(26, 25, 24, 0.06);
+  --shadow-drawer: -18px 0 48px rgba(26, 25, 24, 0.14);
+  --shadow-sticker: drop-shadow(0 12px 24px rgba(26, 25, 24, 0.14));
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.25, 1.32, 0.4, 1);
 
   --beat-pulse: 0;
+  --header-h: 56px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -62,13 +65,13 @@ body {
 
 body {
   font-family: var(--font-body);
+  font-size: 15px;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse 56% 48% at 12% 14%, rgba(247, 213, 220, 0.34), transparent 72%),
-    radial-gradient(ellipse 52% 46% at 88% 18%, rgba(207, 230, 219, 0.42), transparent 70%),
-    radial-gradient(ellipse 46% 36% at 50% 96%, rgba(212, 161, 56, 0.14), transparent 72%),
-    linear-gradient(168deg, #FDFBF7 0%, #FBF7F4 52%, #F6FAF7 100%);
-  background-attachment: fixed;
+  background-color: var(--cream);
+  /* Whisper-subtle archival paper tooth — zero neon/pastel gradient blobs */
+  background-image:
+    radial-gradient(rgba(26, 25, 24, 0.028) 1px, transparent 0);
+  background-size: 24px 24px;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -86,8 +89,8 @@ button {
 button:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2.5px solid var(--pine);
-  outline-offset: 3px;
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
 }
 
 [hidden] {

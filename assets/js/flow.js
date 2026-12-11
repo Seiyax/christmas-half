@@ -3,27 +3,39 @@ import { beatPulseAt, resolveSchedule, shotProgress } from './beats.js';
 import { sound } from './audio.js';
 import { CameraController } from './camera.js';
 import { canvasToJpeg, dataUrlToCanvas, developFrame } from './filters.js';
-import { boothApi, cleanHeart, getMyBoothIds, markBoothMine } from './api.js';
+import {
+  boothApi,
+  cleanHeart,
+  clearStudioArchive,
+  getMyBoothIds,
+  getStudioArchive,
+  markBoothMine,
+  saveStudioArchiveEntry,
+} from './api.js';
 import { heartAnimator } from './heart.js';
 import { effects } from './effects.js';
 import { renderBauble3d } from './mascots.js';
 import {
   $,
   $$,
-  applyPreviewStyle,
   popButtonSparkles,
+  renderArchiveList,
+  renderFramePickers,
   renderQrGiftPass,
-  renderSetupChips,
+  setArchiveDrawerOpen,
   setBeatPulse,
   setHint,
   setMascotMood,
   setNoIndex,
   setNotificationBadge,
+  setStepProgress,
   setUploadProgress,
   shakeBooth,
   showToast,
   swayMistletoeHard,
+  syncCamModeButton,
   syncMuteButton,
+  syncSelectedTheme,
   updateCameraCheckBar,
   updateSideLyrics,
 } from './ui.js';
@@ -42,10 +54,13 @@ export class BoothFlow {
     this.camera = new CameraController($('#cam'));
     this.schedule = resolveSchedule(CONFIG.music, { fastMode: isFastMode() });
 
+    const params = new URLSearchParams(location.search);
+    this.preferVirtualCam = params.has('virtual') || params.has('sim');
+
     this.state = {
       role: 'host', // 'host' | 'guest'
       view: 'start',
-      phase: 'idle', // 'idle' | 'starting' | 'countdown' | 'shooting' | 'developing' | 'saving' | 'ready' | 'waiting' | 'gsaving' | 'results' | 'error'
+      phase: 'idle', // 'idle' | 'starting' | 'countdown' | 'shooting' | 'developing' | 'gframe' | 'saving' | 'ready' | 'waiting' | 'gsaving' | 'results' | 'error'
       mySide: 'l',
       shotIdx: 0,
       raw: [],
@@ -54,7 +69,7 @@ export class BoothFlow {
       heart: null,
       id: null,
       link: '',
-      filter: CONFIG.defaultFilter,
+      filter: 'bw', // Always Silver-Gelatin B&W!
       theme: CONFIG.defaultTheme,
       fromName: '',
       toName: '',
@@ -90,31 +105,26 @@ export class BoothFlow {
     this._bindNetworkStatus();
     this._bindVisibility();
 
-    // Subscribe beat-synced shooting, animated lyrics & fairy-light pulsing to shared rAF loop
+    // Wire both the Second-Half Strip Frame Studio AND live Results frame switcher
+    renderFramePickers({
+      selectedTheme: this.state.theme,
+      onThemeChange: (themeId) => this._handleThemeSelection(themeId),
+    });
+    syncSelectedTheme(this.state.theme, false);
+    this._refreshArchiveUI();
+
     effects.subscribe(() => this._onAnimationFrame());
 
-    renderSetupChips({
-      selectedFilter: this.state.filter,
-      selectedTheme: this.state.theme,
-      onFilterChange: (f) => {
-        this.state.filter = f;
-        applyPreviewStyle(this.state.filter, this.state.theme);
-      },
-      onThemeChange: (t) => {
-        this.state.theme = t;
-        applyPreviewStyle(this.state.filter, this.state.theme);
-      },
-    });
-    applyPreviewStyle(this.state.filter, this.state.theme);
     this._clearStripThumbs();
     updateSideLyrics(0, 0);
 
-    // Detect backend vs demo mode
+    // Detect backend vs local browser mode
     const mode = await boothApi.detect();
     $('#demoBanner').hidden = mode === 'api';
 
     const params = new URLSearchParams(location.search);
     const bid = params.get('b');
+    const forceGuestSim = params.has('sim');
 
     if (!bid) {
       setNoIndex(false);
@@ -125,7 +135,7 @@ export class BoothFlow {
       return;
     }
 
-    // Scanned QR booth -> prevent search engine indexing
+    // Scanned QR pass -> prevent indexing
     setNoIndex(true);
     this.state.id = bid;
     this.state.link = `${location.origin}${location.pathname}?b=${encodeURIComponent(bid)}`;
@@ -147,14 +157,14 @@ export class BoothFlow {
       return;
     }
 
-    // Inherit host's chosen filter, theme, and names if saved
+    // Inherit names & saved theme if already finished
     if (boothData.meta) {
-      if (boothData.meta.filter) this.state.filter = boothData.meta.filter;
       if (boothData.meta.theme) this.state.theme = boothData.meta.theme;
       if (boothData.meta.from) this.state.fromName = boothData.meta.from;
       if (boothData.meta.to) this.state.toName = boothData.meta.to;
-      applyPreviewStyle(this.state.filter, this.state.theme);
+      syncSelectedTheme(this.state.theme, false);
       if ($('#guestNameInput')) $('#guestNameInput').value = this.state.toName;
+      if ($('#frameSignInput')) $('#frameSignInput').value = this.state.toName;
     }
 
     try {
@@ -165,21 +175,22 @@ export class BoothFlow {
     }
     this._clearStripThumbs();
 
-    // Already completed booth -> jump right to strip reveal!
+    // Already completed booth -> jump directly to finished keepsake strip!
     if (Array.isArray(boothData.guest) && boothData.guest.length === N) {
       this.state.guestDev = await Promise.all(boothData.guest.map((src) => dataUrlToCanvas(src, HW, HH)));
       this.state.heart = cleanHeart(boothData.heart);
       this._clearStripThumbs();
+      this._recordArchive('completed');
       this.setView('gsaving', {
-        title: ['your strip', 'is ready'],
-        sub: 'opening both halves…',
+        title: ['Your strip', 'is ready.'],
+        sub: 'Opening both black & white halves…',
       });
-      setTimeout(() => this.showResults(true), isFastMode() ? 180 : 750);
+      setTimeout(() => this.showResults(true), isFastMode() ? 180 : 680);
       return;
     }
 
-    // Host revisiting their own booth -> show cute Christmas QR Pass + waiting gift box + auto-poll
-    if (getMyBoothIds().includes(bid)) {
+    // Host revisiting their own booth (unless ?sim=1 single-PC second-half test mode!)
+    if (!forceGuestSim && getMyBoothIds().includes(bid)) {
       this.state.role = 'host';
       this.state.phase = 'waiting';
       this.setView('waiting');
@@ -187,11 +198,12 @@ export class BoothFlow {
         from: this.state.fromName,
         to: this.state.toName,
       });
+      this._syncSimGuestButton();
       this._startPolling();
       return;
     }
 
-    // Guest scanned the Christmas QR code!
+    // Second half (guest) scanned the Christmas QR pass!
     this.state.role = 'guest';
     if (CONFIG.heart.needsHands) loadHandsMod().then((m) => m.preloadHands());
     this.setView('gstart');
@@ -208,26 +220,91 @@ export class BoothFlow {
       syncMuteButton();
     });
 
+    // Topbar Virtual Studio Cam <-> Webcam switcher
+    $('#camModeBtn').addEventListener('click', async () => {
+      sound.unlock();
+      sound.uiPop(1.06);
+      this.preferVirtualCam = this.camera.mode !== 'virtual';
+      await this._startCameraWithCheck();
+      if (this.camera.mode === 'virtual') {
+        showToast('Virtual Studio Cam active — test without a webcam', { iconKey: 'virtualCam' });
+      } else if (this.camera.mode === 'live') {
+        showToast('Switched to live webcam', { iconKey: 'camera' });
+      }
+      this._syncSimGuestButton();
+    });
+
+    // Inline "virtual cam" button inside camera bar (when permission denied/missing)
+    $('#useVirtualCamBtn').addEventListener('click', async () => {
+      sound.unlock();
+      sound.uiPop(1.1);
+      this.preferVirtualCam = true;
+      await this._startCameraWithCheck();
+      showToast('Virtual Studio Cam ready — no camera required', { iconKey: 'virtualCam' });
+    });
+
+    $('#retryCamBtn').addEventListener('click', async () => {
+      sound.unlock();
+      sound.uiPop(1);
+      this.preferVirtualCam = false;
+      await this._startCameraWithCheck();
+    });
+
+    // Studio Archive Folio Drawer controls
+    $('#archiveBtn').addEventListener('click', () => {
+      sound.unlock();
+      sound.uiPop(1.04);
+      this._refreshArchiveUI();
+      setArchiveDrawerOpen(true);
+    });
+    $('#archiveCloseBtn').addEventListener('click', () => setArchiveDrawerOpen(false));
+    $('#archiveScrim').addEventListener('click', () => setArchiveDrawerOpen(false));
+    $('#archiveNewBtn').addEventListener('click', () => {
+      setArchiveDrawerOpen(false);
+      location.href = location.pathname;
+    });
+    $('#archiveClearBtn').addEventListener('click', () => {
+      clearStudioArchive();
+      this._refreshArchiveUI();
+      showToast('Studio archive cleared', { iconKey: 'history' });
+    });
+
+    // Capture start
     $('#startBtn').addEventListener('click', () => {
       sound.unlock();
       sound.uiPop(1.08);
       this.startShoot();
     });
 
-    $('#retryCamBtn').addEventListener('click', async () => {
+    // Second-Half Strip Frame Studio actions
+    $('#confirmFrameBtn').addEventListener('click', () => {
       sound.unlock();
-      sound.uiPop(1);
+      sound.uiPop(1.15);
+      this._guestDone();
+    });
+    $('#guestRetakeBtn').addEventListener('click', async () => {
+      sound.unlock();
+      sound.uiPop(0.95);
+      this._resetBooth();
       await this._startCameraWithCheck();
     });
 
+    // QR-only Share & Download actions
     $('#shareQrBtn').addEventListener('click', async () => {
       sound.unlock();
       await this._shareQrImage();
     });
-
     $('#downloadQrBtn').addEventListener('click', async () => {
       sound.unlock();
       await this._downloadQrImage();
+    });
+    $('#simGuestBtn').addEventListener('click', () => {
+      if (!this.state.id) return;
+      sound.unlock();
+      sound.uiPop(1.12);
+      const fastFlag = isFastMode() ? '&fast=1' : '';
+      const simUrl = `${location.origin}${location.pathname}?b=${encodeURIComponent(this.state.id)}&sim=1${fastFlag}`;
+      window.open(simUrl, '_blank', 'noopener');
     });
 
     $('#retakeBtn').addEventListener('click', async () => {
@@ -273,6 +350,11 @@ export class BoothFlow {
     });
     $('#guestNameInput')?.addEventListener('input', (e) => {
       this.state.toName = e.target.value.slice(0, CONFIG.api.maxNameLength);
+      if ($('#frameSignInput')) $('#frameSignInput').value = this.state.toName;
+      this._updateMiniFooter();
+    });
+    $('#frameSignInput')?.addEventListener('input', (e) => {
+      this.state.toName = e.target.value.slice(0, CONFIG.api.maxNameLength);
       this._updateMiniFooter();
     });
 
@@ -286,7 +368,6 @@ export class BoothFlow {
     $('#gridPreviewCanvas').addEventListener('click', () => {
       if (this.state.gridPng) this._openLightbox(this.state.gridPng);
     });
-
     $('#stage').addEventListener('click', (e) => {
       if (e.target.tagName !== 'CANVAS') this._skipPrintAnim();
     });
@@ -302,7 +383,7 @@ export class BoothFlow {
         if (blob) {
           this._downloadBlob(
             blob,
-            this.state.activeLayout === 'grid' ? 'other-half-grid.png' : 'other-half-strip.png'
+            this.state.activeLayout === 'grid' ? 'other-half-sheet.png' : 'other-half-strip.png'
           );
           showToast(CONFIG.strings.hints.savedToast, { iconKey: 'gift' });
         }
@@ -322,6 +403,7 @@ export class BoothFlow {
       if (e.key === 'Escape') {
         if (!$('#lightModal').hidden) this._closeLightbox();
         else if (!$('#replayModal').hidden) this._closeReplayModal();
+        else if (!$('#archiveDrawer').hidden) setArchiveDrawerOpen(false);
         return;
       }
       if (
@@ -336,14 +418,13 @@ export class BoothFlow {
       }
     });
 
-    // Cross-tab instant wakeup in demo mode
+    // Cross-tab instant wakeup in local studio mode
     window.addEventListener('storage', (e) => {
       if (this._isAwaitingGuest() && e.key === boothApi.localKey(this.state.id)) {
         this._pollOnce();
       }
     });
 
-    // Clear animation classes cleanly when finished
     for (const el of [$('#big'), $('#flash'), $('#sflash'), $('#boothCabinet'), $('#mistletoeWrap')]) {
       el?.addEventListener('animationend', () => {
         el.classList.remove('pop', 'go', 'shake', 'sway-hard');
@@ -383,12 +464,55 @@ export class BoothFlow {
     return (this.state.view === 'ready' || this.state.view === 'waiting') && Boolean(this.state.id);
   }
 
-  /* ---------- View Management ---------- */
+  _syncSimGuestButton() {
+    const btn = $('#simGuestBtn');
+    if (!btn) return;
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const show = this._isAwaitingGuest() && (this.camera.mode === 'virtual' || this.preferVirtualCam || isLocal);
+    btn.hidden = !show;
+  }
+
+  _refreshArchiveUI() {
+    renderArchiveList(getStudioArchive(), (id) => {
+      setArchiveDrawerOpen(false);
+      location.href = `${location.pathname}?b=${encodeURIComponent(id)}`;
+    });
+  }
+
+  _recordArchive(status) {
+    if (!this.state.id) return;
+    let thumb = '';
+    try {
+      const src = this.state.hostDev[0];
+      if (src) {
+        const c = document.createElement('canvas');
+        c.width = 96;
+        c.height = 96;
+        c.getContext('2d').drawImage(src, 0, 0, 96, 96);
+        thumb = c.toDataURL('image/jpeg', 0.65);
+      }
+    } catch {}
+    saveStudioArchiveEntry({
+      id: this.state.id,
+      role: this.state.role,
+      status,
+      from: this.state.fromName,
+      to: this.state.toName,
+      theme: this.state.theme,
+      thumb,
+    });
+    this._refreshArchiveUI();
+  }
+
+  /* ---------- View Management & Step Progress Rail ---------- */
 
   setView(name, overrides = {}) {
     this.state.view = name;
     const copy = { ...(CONFIG.strings.views[name] || CONFIG.strings.views.start), ...overrides };
 
+    if ($('#kicker') && copy.kicker) {
+      $('#kicker').textContent = copy.kicker;
+    }
     if (copy.title) {
       $('#title').innerHTML = copy.title.map((line) => `<span class="l">${line}</span>`).join('');
     }
@@ -396,10 +520,27 @@ export class BoothFlow {
       $('#sub').textContent = copy.sub;
     }
 
+    // Update persistent 3-step app progress rail
+    const stepMap = {
+      start: 1,
+      gstart: 1,
+      shooting: 1,
+      saving: 2,
+      ready: 2,
+      waiting: 2,
+      gframe: 3,
+      gsaving: 3,
+      loading: 2,
+      missing: 1,
+      error: 2,
+    };
+    setStepProgress(stepMap[name] || 1);
+
     const moodMap = {
       start: 'wave',
       gstart: 'peek',
       shooting: 'peek',
+      gframe: 'cheer',
       saving: 'peek',
       gsaving: 'cheer',
       loading: 'peek',
@@ -412,6 +553,7 @@ export class BoothFlow {
 
     const isStart = name === 'start';
     const isGStart = name === 'gstart';
+    const isGFrame = name === 'gframe';
     const isReady = name === 'ready';
     const isWaiting = name === 'waiting';
     const isSaving = name === 'saving' || name === 'gsaving' || name === 'loading';
@@ -419,12 +561,11 @@ export class BoothFlow {
     const isMissing = name === 'missing';
     const isQrActive = isReady || isWaiting;
 
-    $('#onboarding').hidden = !isStart;
     $('#setupCard').hidden = !(isStart || isGStart);
-    $('#hostThemeRow').hidden = !isStart;
-    $('#hostFilterRow').hidden = !isStart;
     $('#hostNamesRow').hidden = !isStart;
     $('#guestNameRow').hidden = !isGStart;
+    $('#frameStudioCard').hidden = !isGFrame;
+    $('#frameGuideNote').hidden = !isGFrame;
 
     $('#startBtn').hidden = !(isStart || isGStart);
     $('#startBtn').disabled = false;
@@ -438,9 +579,9 @@ export class BoothFlow {
     $('#newBtn').hidden = !isMissing;
     $('#ribbonLoader').hidden = !isSaving;
 
-    // Show the articulated 3D waiting gift box on the right column alongside the QR pass!
     $('#giftCard').hidden = !isQrActive;
     $('#frame').classList.toggle('waiting', isQrActive);
+    this._syncSimGuestButton();
     this._updateMiniFooter();
   }
 
@@ -449,24 +590,108 @@ export class BoothFlow {
     const left = $('#stripMiniLeft');
     if (left) {
       left.textContent =
-        names.length === 2 ? `${names[0]} + ${names[1]}` : names.length === 1 ? `from ${names[0]}` : '2 halves';
+        names.length === 2 ? `${names[0]} + ${names[1]}` : names.length === 1 ? `from ${names[0]}` : 'two halves';
     }
   }
 
-  /* ---------- Camera & Lighting Check ---------- */
+  /* ---------- Second-Half Live Strip Frame Switching ---------- */
+
+  async _handleThemeSelection(themeId) {
+    this.state.theme = themeId;
+    syncSelectedTheme(themeId, true);
+
+    // If we are already on the final Results stage, live-update the printed strip & 2x2 contact sheet!
+    if (this.state.phase === 'results' && this.state.hostDev.length === N && this.state.guestDev.length === N) {
+      await this._rebuildResultsCanvasesInPlace();
+      this._recordArchive('completed');
+    }
+  }
+
+  async _rebuildResultsCanvasesInPlace() {
+    const { buildStripCanvas, compositeGridPng } = await loadStripMod();
+    const opts = {
+      heart: this.state.heart,
+      themeId: this.state.theme,
+      from: this.state.fromName,
+      to: this.state.toName,
+    };
+
+    const freshStrip = buildStripCanvas(this.state.hostDev, this.state.guestDev, opts);
+    this.state.stripCanvas = freshStrip;
+    this.state.verticalPng = null;
+    this.state.gridPng = compositeGridPng(this.state.hostDev, this.state.guestDev, opts);
+
+    // Replace canvas inside tray keeping its landed visual position seamlessly
+    const feed = $('#feed');
+    if (feed) {
+      feed.innerHTML = '';
+      freshStrip.style.left = `calc(50% - ${(32 * freshStrip.width) / freshStrip.height}cqh)`;
+      freshStrip.style.visibility = 'visible';
+      freshStrip.style.transform = 'translate(0, 21.8cqh) rotate(-2deg)';
+      freshStrip.classList.add('landed');
+      freshStrip.tabIndex = 0;
+      freshStrip.setAttribute('role', 'button');
+      freshStrip.setAttribute('aria-label', 'Open christmas photo strip');
+      freshStrip.onclick = () => this._openLightbox(freshStrip);
+      freshStrip.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this._openLightbox(freshStrip);
+        }
+      };
+      feed.append(freshStrip);
+    }
+
+    const gp = $('#gridPreviewCanvas');
+    if (gp) {
+      gp.width = this.state.gridPng.width;
+      gp.height = this.state.gridPng.height;
+      gp.getContext('2d').drawImage(this.state.gridPng, 0, 0);
+    }
+  }
+
+  /* ---------- Camera & Virtual Studio Cam Management ---------- */
 
   async _startCameraWithCheck() {
-    updateCameraCheckBar({ status: 'offline', message: CONFIG.strings.hints.camStarting, showRetry: false });
-    const res = await this.camera.start();
+    this.camera.setVirtualContext({ role: this.state.role, shotIdx: this.state.shotIdx });
+    updateCameraCheckBar({
+      status: 'offline',
+      message: CONFIG.strings.hints.camStarting,
+      showRetry: false,
+      showVirtualBtn: false,
+    });
+
+    const res = await this.camera.start({
+      preferVirtual: this.preferVirtualCam,
+      autoFallbackOnMissing: true,
+    });
+
     if (!res.ok) {
-      updateCameraCheckBar({ status: 'err', message: res.message, showRetry: true });
+      syncCamModeButton('live');
+      updateCameraCheckBar({
+        status: 'err',
+        message: res.message,
+        showRetry: true,
+        showVirtualBtn: true,
+      });
       effects.setGrainActive(false);
       return false;
     }
 
+    syncCamModeButton(res.mode);
     effects.setGrainActive(true);
     if (this.state.view === 'start') this._setLiveSide('l');
     if (this.state.view === 'gstart') this._setLiveSide('r');
+
+    if (res.mode === 'virtual') {
+      updateCameraCheckBar({
+        status: 'good',
+        message: res.message || CONFIG.strings.hints.camVirtualOn,
+        showRetry: false,
+        showVirtualBtn: false,
+      });
+      return true;
+    }
 
     clearTimeout(this._lightCheckTimer);
     const check = () => {
@@ -476,7 +701,12 @@ export class BoothFlow {
         this._lightCheckTimer = setTimeout(check, 350);
         return;
       }
-      updateCameraCheckBar({ status: info.status, message: info.message, showRetry: false });
+      updateCameraCheckBar({
+        status: info.status,
+        message: info.message,
+        showRetry: false,
+        showVirtualBtn: false,
+      });
     };
     this._lightCheckTimer = setTimeout(check, 450);
     return true;
@@ -522,8 +752,11 @@ export class BoothFlow {
   }
 
   _slotReady(index) {
+    this.camera.setVirtualContext({ role: this.state.role, shotIdx: index });
     this._placeFrame(index);
-    $('#count').textContent = `${index + 1}/${N}`;
+    const cur = String(index + 1).padStart(2, '0');
+    const tot = String(N).padStart(2, '0');
+    $('#count').textContent = `${cur}/${tot}`;
     $('#heartGuide').classList.toggle('on', CONFIG.heart.showGuide && index === CONFIG.heart.frameIndex);
     if (this.state.role === 'guest') {
       this._showStill('l', this.state.hostDev[index]);
@@ -540,11 +773,11 @@ export class BoothFlow {
     const x = c.getContext('2d');
     const w = c.width;
     const h = c.height;
-    x.fillStyle = '#1B1418';
+    x.fillStyle = '#171615';
     x.fillRect(0, 0, w, h);
     if (this.state.hostDev[index]) x.drawImage(this.state.hostDev[index], 0, 0, w / 2, h);
     if (this.state.guestDev[index]) x.drawImage(this.state.guestDev[index], w / 2, 0, w / 2, h);
-    x.fillStyle = 'rgba(255, 255, 255, 0.4)';
+    x.fillStyle = 'rgba(250, 248, 242, 0.42)';
     x.fillRect(w / 2 - 0.5, 0, 1, h);
     if (
       index === CONFIG.heart.frameIndex &&
@@ -565,7 +798,7 @@ export class BoothFlow {
     for (let i = 0; i < N; i++) this._setThumb(i, false);
   }
 
-  /* ---------- Shooting Sequence (Countdown -> Chorus Playback + Side Lyrics) ---------- */
+  /* ---------- Shooting Sequence (Countdown -> Chorus Playback + Animated Side Lyrics) ---------- */
 
   async startShoot() {
     if (this.state.phase !== 'idle') return;
@@ -653,7 +886,6 @@ export class BoothFlow {
     const t = sound.getMusicTime();
     const { shots, end, bpm, offsetSec } = this.schedule;
 
-    // Pulse fairy lights & music icon on the beat
     const pulse = beatPulseAt(t, bpm, offsetSec);
     setBeatPulse(pulse, true);
 
@@ -662,7 +894,6 @@ export class BoothFlow {
       this.state.shotIdx++;
     }
 
-    // Drive word-by-word animated side lyrics in sync with song.m4a (and proportionally in ?fast=1)
     const songDur = CONFIG.music.endOverride || 17.85;
     const lyricSec = isFastMode() ? (t / Math.max(0.1, end)) * songDur : t;
     updateSideLyrics(lyricSec, this.state.shotIdx);
@@ -703,7 +934,8 @@ export class BoothFlow {
     const isHeartShot = this.state.role === 'guest' && i === CONFIG.heart.frameIndex;
 
     setTimeout(async () => {
-      outArr[i] = developFrame(raw, this.state.filter);
+      // Always develop as classic Silver-Gelatin B&W!
+      outArr[i] = developFrame(raw, 'bw');
 
       if (isHeartShot) {
         this._showStill(this.state.mySide, outArr[i]);
@@ -746,14 +978,28 @@ export class BoothFlow {
       for (let i = 0; i < N; i++) {
         if (!outArr[i]) {
           const fallbackRaw = this.state.raw[i] || this.camera.grabFrame(HW, HH);
-          outArr[i] = developFrame(fallbackRaw, this.state.filter);
+          outArr[i] = developFrame(fallbackRaw, 'bw');
           this._setThumb(i, false);
         }
       }
       this.camera.stop();
-      if (this.state.role === 'guest') this._guestDone();
-      else this._uploadHostFrames();
+      if (this.state.role === 'guest') {
+        // Second half finishes photos -> enters the Strip Frame Studio to choose the Christmas frame!
+        this._openGuestFrameStudio();
+      } else {
+        this._uploadHostFrames();
+      }
     }, isFastMode() ? 120 : 280);
+  }
+
+  _openGuestFrameStudio() {
+    this.state.phase = 'gframe';
+    this._placeFrame(null);
+    this._clearStripThumbs();
+    if ($('#frameSignInput')) $('#frameSignInput').value = this.state.toName;
+    syncSelectedTheme(this.state.theme, false);
+    this.setView('gframe');
+    sound.unwrapChime();
   }
 
   _resetBooth() {
@@ -796,8 +1042,7 @@ export class BoothFlow {
     const meta = {
       from: this.state.fromName.trim(),
       to: this.state.toName.trim(),
-      filter: this.state.filter,
-      theme: this.state.theme,
+      filter: 'bw',
     };
 
     try {
@@ -811,13 +1056,13 @@ export class BoothFlow {
       this.state.lastUploadFailed = false;
       setUploadProgress(false, 0);
       this.setView('ready');
+      this._recordArchive('waiting');
       await renderQrGiftPass(this.state.link, {
         from: this.state.fromName,
         to: this.state.toName,
       });
       setHint('');
       sound.unwrapChime();
-      // Start polling immediately so scanning directly off-screen also unwraps automatically!
       this._startPolling();
     } catch (err) {
       this.state.phase = 'error';
@@ -856,8 +1101,8 @@ export class BoothFlow {
       try {
         await navigator.share({
           files: [file],
-          title: `${CONFIG.brand} · christmas qr pass`,
-          text: 'scan this christmas qr pass to finish our 4 poses ♥',
+          title: `${CONFIG.brand} · Christmas QR Pass`,
+          text: 'Scan this Christmas QR pass to shoot the second half and choose our holiday frame.',
         });
         popButtonSparkles($('#shareQrBtn'));
         showToast(CONFIG.strings.hints.qrSharedToast, { iconKey: 'share' });
@@ -868,10 +1113,9 @@ export class BoothFlow {
       }
     }
 
-    // Desktop fallback: download the Christmas QR PNG directly (never expose a text link!)
     this._downloadBlob(blob, 'other-half-christmas-qr.png');
     popButtonSparkles($('#shareQrBtn'));
-    showToast('saved christmas qr card — send the image!', { iconKey: 'qr' });
+    showToast('Saved Christmas QR card — send the PNG image', { iconKey: 'qr' });
     this._markWaitingView();
   }
 
@@ -904,9 +1148,7 @@ export class BoothFlow {
         await this._revealForHost();
         return;
       }
-    } catch {
-      // Transient network issue -> back off gently
-    }
+    } catch {}
 
     this._pollDelay = Math.min(
       CONFIG.api.pollMaxMs,
@@ -935,7 +1177,12 @@ export class BoothFlow {
       return;
     }
 
+    // Apply the exact Christmas strip frame & signature chosen by the second half!
     if (data.meta?.to) this.state.toName = data.meta.to;
+    if (data.meta?.theme) {
+      this.state.theme = data.meta.theme;
+      syncSelectedTheme(this.state.theme, false);
+    }
     this.state.guestDev = await Promise.all(data.guest.map((src) => dataUrlToCanvas(src, HW, HH)));
     this.state.heart = cleanHeart(data.heart);
 
@@ -943,7 +1190,6 @@ export class BoothFlow {
       setNotificationBadge(true);
     }
 
-    // Articulated 3D Gift Unwrap Animation!
     sound.unlock();
     sound.unwrapChime();
     const giftRig = $('#giftBoxSlot .gift-3d-rig');
@@ -955,8 +1201,8 @@ export class BoothFlow {
     await sleep(isFastMode() ? 180 : 820);
 
     this.setView('gsaving', {
-      title: ['they scanned', 'your qr pass!'],
-      sub: 'developing both halves together…',
+      title: ['They finished', 'your strip.'],
+      sub: 'Printing both black & white halves with their chosen Christmas frame…',
     });
 
     for (let i = 0; i < N; i++) {
@@ -986,6 +1232,7 @@ export class BoothFlow {
     }
 
     await sleep(isFastMode() ? 100 : 450);
+    this._recordArchive('completed');
     this.showResults(true);
   }
 
@@ -996,7 +1243,10 @@ export class BoothFlow {
     setUploadProgress(true, 0.1);
 
     const jpegs = this.state.guestDev.map((c) => canvasToJpeg(c, jpegQuality));
-    const meta = this.state.toName.trim() ? { to: this.state.toName.trim() } : null;
+    const meta = {
+      theme: this.state.theme,
+      ...(this.state.toName.trim() ? { to: this.state.toName.trim() } : {}),
+    };
 
     let sent = true;
     let errStatus = 0;
@@ -1009,13 +1259,17 @@ export class BoothFlow {
 
     setUploadProgress(false, 0);
     setHint('');
+    this._recordArchive('completed');
     this.showResults(sent, errStatus);
   }
 
   async _resendGuestFrames() {
     $('#shareNote').textContent = CONFIG.strings.hints.uploading;
     const jpegs = this.state.guestDev.map((c) => canvasToJpeg(c, jpegQuality));
-    const meta = this.state.toName.trim() ? { to: this.state.toName.trim() } : null;
+    const meta = {
+      theme: this.state.theme,
+      ...(this.state.toName.trim() ? { to: this.state.toName.trim() } : {}),
+    };
     try {
       await boothApi.finish(this.state.id, jpegs, this.state.heart, meta);
       $('#resendBtn').hidden = true;
@@ -1030,12 +1284,15 @@ export class BoothFlow {
     }
   }
 
-  /* ---------- Results Printing, Bow Tie, 2x2 Grid, Lightbox & Replay ---------- */
+  /* ---------- Results Printing, Live Frame Switcher, 2x2 Contact Sheet & Exports ---------- */
 
   async showResults(sent = true, errStatus = 0) {
     this.state.phase = 'results';
+    setStepProgress(3);
     this.camera.stop();
     effects.setGrainActive(false);
+
+    syncSelectedTheme(this.state.theme, false);
 
     const { buildStripCanvas, compositeGridPng } = await loadStripMod();
     const opts = {
@@ -1141,7 +1398,7 @@ export class BoothFlow {
     strip.style.visibility = 'visible';
     if (!q) sound.jinglePrint(2.4);
 
-    const shade = 'drop-shadow(0 0.8cqh 1.4cqh rgba(31,24,28,0.22))';
+    const shade = 'drop-shadow(0 0.8cqh 1.6cqh rgba(26,25,24,0.22))';
     strip.animate(
       [
         { filter: `brightness(1.7) contrast(0.45) ${shade}` },
@@ -1193,7 +1450,7 @@ export class BoothFlow {
     const bow = $('#stripBow');
     bow.classList.add('tied');
     const r = stage.getBoundingClientRect();
-    effects.burstSparkles(r.left + r.width / 2, r.top + r.height * 0.34, 28);
+    effects.burstSparkles(r.left + r.width / 2, r.top + r.height * 0.34, 26);
 
     $('#results').classList.add('printed');
     $('#printNote').textContent = CONFIG.strings.hints.printDone;
@@ -1219,14 +1476,14 @@ export class BoothFlow {
     sound.unlock();
     sound.uiPop(1.1);
     const blob = await this._getExportBlob();
-    const filename = this.state.activeLayout === 'grid' ? 'other-half-grid.png' : 'other-half-strip.png';
+    const filename = this.state.activeLayout === 'grid' ? 'other-half-sheet.png' : 'other-half-strip.png';
     const file = new File([blob], filename, { type: 'image/png' });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
           files: [file],
-          title: `${CONFIG.brand} — christmas strip ♥`,
+          title: `${CONFIG.brand} — Christmas B&W Strip`,
         });
         return;
       } catch (err) {
@@ -1242,7 +1499,7 @@ export class BoothFlow {
     sound.unlock();
     sound.uiPop(1.12);
     const blob = await this._getExportBlob();
-    const filename = this.state.activeLayout === 'grid' ? 'other-half-grid.png' : 'other-half-strip.png';
+    const filename = this.state.activeLayout === 'grid' ? 'other-half-sheet.png' : 'other-half-strip.png';
     this._downloadBlob(blob, filename);
     popButtonSparkles($('#saveStripBtn'));
     showToast(CONFIG.strings.hints.savedToast, { iconKey: 'gift' });
@@ -1311,17 +1568,17 @@ export class BoothFlow {
     const x = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
-    x.fillStyle = '#1B1418';
+    x.fillStyle = '#171615';
     x.fillRect(0, 0, W, H);
     if (this.state.hostDev[i]) x.drawImage(this.state.hostDev[i], 0, 0, W / 2, H);
     if (this.state.guestDev[i]) x.drawImage(this.state.guestDev[i], W / 2, 0, W / 2, H);
-    x.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    x.fillStyle = 'rgba(250, 248, 242, 0.45)';
     x.fillRect(W / 2 - 1, 0, 2, H);
     if (i === CONFIG.heart.frameIndex && this.state.heart) {
       heartAnimator.drawSticker(x, W / 2, 0, H, this.state.heart);
     }
     if (flashAlpha > 0) {
-      x.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+      x.fillStyle = `rgba(250, 248, 242, ${flashAlpha})`;
       x.fillRect(0, 0, W, H);
     }
   }
@@ -1339,7 +1596,7 @@ export class BoothFlow {
         return;
       }
       const cur = idx;
-      capEl.textContent = (CONFIG.captions[cur] || '').trim() || `pose ${cur + 1} / ${N}`;
+      capEl.textContent = (CONFIG.captions[cur] || '').trim() || `0${cur + 1} / 0${N}`;
       sound.shutter();
       this._drawReplayFrame(canvas, cur, 0.72);
       setTimeout(() => this._drawReplayFrame(canvas, cur, 0.25), 80);
@@ -1359,7 +1616,7 @@ export class BoothFlow {
       ? 'video/webm'
       : '';
     if (!mime) {
-      showToast('video recording isn’t supported on this browser — use Save PNG!', { iconKey: 'camera' });
+      showToast('Video export is unavailable on this browser — use Save PNG', { iconKey: 'camera' });
       return;
     }
 
@@ -1378,7 +1635,7 @@ export class BoothFlow {
       this._downloadBlob(blob, 'other-half-replay.webm');
       btn.disabled = false;
       btn.textContent = 'save replay (.webm)';
-      showToast('saved your replay clip!', { iconKey: 'sparkle' });
+      showToast('Saved replay clip', { iconKey: 'sparkle' });
     };
 
     recorder.start();

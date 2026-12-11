@@ -35,6 +35,11 @@ function formatDate() {
  */
 function paperEdgePath(ctx, W, H, style, rnd) {
   ctx.beginPath();
+  if (style === 'editorial' || style === 'stitched') {
+    // Crisp archival darkroom cut paper edge (zero jagged clutter)
+    ctx.roundRect(2, 2, W - 4, H - 4, 8);
+    return;
+  }
   if (style === 'scalloped' || style === 'candy') {
     const r = 14;
     const step = r * 2;
@@ -228,36 +233,35 @@ function drawFooterStamp(ctx, W, footerTop, { from = '', to = '', theme }) {
   const nameLine = names.length === 2 ? `from ${names[0]} + ${names[1]}` : names.length === 1 ? `with love, ${names[0]}` : '';
 
   ctx.save();
-  ctx.fillStyle = '#3B2230';
+  ctx.fillStyle = '#1A1918';
   ctx.textBaseline = 'middle';
 
   if (nameLine) {
-    ctx.font = '700 46px "Caveat", cursive, sans-serif';
+    ctx.font = 'italic 600 48px "Cormorant Garamond", Georgia, serif';
     ctx.textAlign = 'left';
     ctx.fillText(nameLine, BORDER + 16, centerY - 14);
-    ctx.fillStyle = '#634353';
-    ctx.font = '600 24px "Fredoka", system-ui, sans-serif';
-    ctx.fillText(formatDate(), BORDER + 16, centerY + 28);
+    ctx.fillStyle = '#66625B';
+    ctx.font = '500 20px "IBM Plex Mono", monospace';
+    ctx.fillText(formatDate().toUpperCase(), BORDER + 16, centerY + 30);
   } else {
-    ctx.font = '700 40px "Caveat", cursive, sans-serif';
+    ctx.font = 'italic 600 42px "Cormorant Garamond", Georgia, serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`christmas memories · ${formatDate()}`, BORDER + 16, centerY + 2);
+    ctx.fillText(`christmas edition · ${formatDate()}`, BORDER + 16, centerY + 2);
   }
 
-  // Cute tilted "other half ♥" rubber stamp on the right
+  // Editorial embossed atelier stamp on right
   ctx.save();
-  ctx.translate(W - BORDER - 165, centerY + 2);
-  ctx.rotate(-0.045);
-  ctx.fillStyle = theme.accentSoft;
+  ctx.translate(W - BORDER - 156, centerY + 2);
   ctx.strokeStyle = theme.accent;
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 2.5;
+  ctx.fillStyle = theme.id === 'holly' ? '#1E3F32' : theme.accentSoft;
   ctx.beginPath();
-  ctx.roundRect(-130, -32, 260, 64, 32);
+  ctx.roundRect(-126, -28, 252, 56, 4);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = theme.id === 'holly' ? '#FFFDF8' : '#3B2230';
-  ctx.font = '700 28px "Fredoka", system-ui, sans-serif';
+  ctx.fillStyle = theme.id === 'holly' ? '#FAF8F2' : '#1A1918';
+  ctx.font = '600 24px "Cormorant Garamond", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(`${CONFIG.brand} ♥`, 0, 2);
   ctx.restore();
@@ -349,76 +353,36 @@ export function compositeVerticalPng(stripCanvas, { themeId = CONFIG.defaultThem
   c.height = H;
   const x = c.getContext('2d');
 
-  // Cozy pastel radial gradient backdrop
-  const bg = x.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#FFF6E8');
-  bg.addColorStop(0.55, '#FFE8EE');
-  bg.addColorStop(1, '#E6F5EC');
-  x.fillStyle = bg;
+  // Archival warm paper editorial backdrop
+  x.fillStyle = '#F2EFE7';
   x.fillRect(0, 0, W, H);
 
-  // Subtle felt texture speckles
-  for (let k = 0; k < 4200; k++) {
-    x.fillStyle = `rgba(99, 67, 83, ${0.015 + rnd() * 0.035})`;
+  // Subtle architectural double hairline frame on story card
+  x.strokeStyle = 'rgba(207, 201, 186, 0.9)';
+  x.lineWidth = 2;
+  x.strokeRect(44, 44, W - 88, H - 88);
+
+  // Subtle paper fibers
+  for (let k = 0; k < 2800; k++) {
+    x.fillStyle = `rgba(26, 25, 24, ${0.012 + rnd() * 0.024})`;
     x.fillRect(rnd() * W, rnd() * H, 1.8, 1.8);
   }
 
-  // Scattered snowflakes in background
-  for (let k = 0; k < 18; k++) {
-    drawSnowflakeIcon(x, 60 + rnd() * (W - 120), 120 + rnd() * (H - 240), 14 + rnd() * 18, 'rgba(255, 253, 248, 0.72)');
-  }
-
-  // Cozy fairy light garland draping across top
-  x.save();
-  x.strokeStyle = '#3B2230';
-  x.lineWidth = 4;
-  x.beginPath();
-  x.moveTo(-10, 48);
-  x.quadraticCurveTo(W * 0.25, 110, W * 0.5, 68);
-  x.quadraticCurveTo(W * 0.75, 110, W + 10, 48);
-  x.stroke();
-
-  const bulbColors = ['#E8453C', '#FFC94A', '#BFE8D2', '#FFD3DC', '#FFC94A', '#E8453C', '#BFE8D2'];
-  for (let i = 0; i < bulbColors.length; i++) {
-    const t = (i + 0.5) / bulbColors.length;
-    const bx = t * W;
-    const by = 64 + Math.sin(t * Math.PI * 2) * 20 + (i % 2 ? 12 : 4);
-    const glow = x.createRadialGradient(bx, by + 16, 2, bx, by + 16, 36);
-    glow.addColorStop(0, bulbColors[i] + '99');
-    glow.addColorStop(1, bulbColors[i] + '00');
-    x.fillStyle = glow;
-    x.beginPath();
-    x.arc(bx, by + 16, 36, 0, Math.PI * 2);
-    x.fill();
-
-    x.fillStyle = bulbColors[i];
-    x.strokeStyle = '#3B2230';
-    x.lineWidth = 2.5;
-    x.beginPath();
-    x.ellipse(bx, by + 16, 11, 15, 0, 0, Math.PI * 2);
-    x.fill();
-    x.stroke();
-  }
-  x.restore();
-
-  // Header badge & title
-  x.save();
-  x.translate(106, 174);
-  x.scale(26, 26);
-  x.fillStyle = '#E8453C';
-  x.fill(createHeartPath(1));
-  x.restore();
-
-  x.fillStyle = '#3B2230';
-  x.font = '700 68px "Fredoka", system-ui, sans-serif';
+  // Editorial header
+  x.fillStyle = '#B82924';
+  x.font = '500 22px "IBM Plex Mono", monospace';
   x.textAlign = 'left';
-  x.fillText('our holiday strip', 152, 196);
+  x.fillText('EDITION NO. 25 · B&W 400 ISO', 84, 128);
+
+  x.fillStyle = '#1A1918';
+  x.font = '600 78px "Cormorant Garamond", Georgia, serif';
+  x.fillText('Our Christmas strip.', 84, 204);
 
   const names = [from, to].map((s) => (s || '').trim()).filter(Boolean);
   if (names.length) {
-    x.fillStyle = '#B5242F';
-    x.font = '700 46px "Caveat", cursive, sans-serif';
-    x.fillText(names.length === 2 ? `from ${names[0]} + ${names[1]} ♥` : `made with love by ${names[0]} ♥`, 82, 260);
+    x.fillStyle = '#B82924';
+    x.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
+    x.fillText(names.length === 2 ? `from ${names[0]} + ${names[1]}` : `with love, ${names[0]}`, 84, 258);
   }
 
   // Tilted printed strip centered in the scrapbook page
@@ -450,17 +414,17 @@ export function compositeVerticalPng(stripCanvas, { themeId = CONFIG.defaultThem
   x.restore();
   x.restore();
 
-  // Bottom footer
-  x.fillStyle = '#634353';
-  x.font = '600 30px "Fredoka", system-ui, sans-serif';
+  // Bottom archival mono stamp
+  x.fillStyle = '#66625B';
+  x.font = '500 22px "IBM Plex Mono", monospace';
   x.textAlign = 'center';
-  x.fillText(`${CONFIG.brand} · ${theme.label.toLowerCase()} · ${formatDate()}`, W / 2, H - 64);
+  x.fillText(`${CONFIG.brand.toUpperCase()} · ${theme.label.toUpperCase()} · ${formatDate().toUpperCase()}`, W / 2, H - 72);
 
   return c;
 }
 
 /**
- * Optional 2x2 cozy holiday grid card (1440x1440 PNG) for Instagram / group chat sharing!
+ * Editorial 2x2 B&W Christmas Contact Sheet (1440x960 PNG)
  */
 export function compositeGridPng(hostFrames, guestFrames, { heart = null, themeId = CONFIG.defaultTheme, from = '', to = '' } = {}) {
   const W = 1440;
@@ -473,39 +437,36 @@ export function compositeGridPng(hostFrames, guestFrames, { heart = null, themeI
   c.height = H;
   const x = c.getContext('2d');
 
-  const bg = x.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#FFF6E8');
-  bg.addColorStop(1, '#FFE8EE');
-  x.fillStyle = bg;
+  x.fillStyle = '#F2EFE7';
   x.fillRect(0, 0, W, H);
 
-  // Inner themed scrapbook card
+  // Inner archival print sheet
   const pad = 42;
   x.save();
-  x.shadowColor = 'rgba(59, 34, 48, 0.16)';
-  x.shadowBlur = 28;
-  x.shadowOffsetY = 10;
+  x.shadowColor = 'rgba(26, 25, 24, 0.14)';
+  x.shadowBlur = 32;
+  x.shadowOffsetY = 12;
   x.fillStyle = theme.paperBg;
   x.beginPath();
-  x.roundRect(pad, pad, W - pad * 2, H - pad * 2, 34);
+  x.roundRect(pad, pad, W - pad * 2, H - pad * 2, 6);
   x.fill();
   x.restore();
 
   x.save();
   x.beginPath();
-  x.roundRect(pad, pad, W - pad * 2, H - pad * 2, 34);
+  x.roundRect(pad, pad, W - pad * 2, H - pad * 2, 6);
   x.clip();
   decorateThemeFrame(x, W, H, theme, rnd);
 
-  // Header
-  x.fillStyle = '#3B2230';
-  x.font = '700 48px "Fredoka", system-ui, sans-serif';
+  // Editorial Serif Contact Sheet Header
+  x.fillStyle = '#1A1918';
+  x.font = '600 46px "Cormorant Garamond", Georgia, serif';
   x.textAlign = 'center';
   const names = [from, to].map((s) => (s || '').trim()).filter(Boolean);
-  const heading = names.length === 2 ? `${names[0]} + ${names[1]} · ${CONFIG.brand} ♥` : `${CONFIG.brand} · holiday booth ♥`;
+  const heading = names.length === 2 ? `${names[0]} + ${names[1]} · ${CONFIG.brand}` : `${CONFIG.brand} · christmas contact sheet`;
   x.fillText(heading, W / 2, pad + 78);
 
-  // 2x2 grid of 2:1 joined photos
+  // 2x2 grid of 2:1 joined B&W photos
   const cellW = 610;
   const cellH = 305;
   const colGap = 28;
@@ -522,33 +483,31 @@ export function compositeGridPng(hostFrames, guestFrames, { heart = null, themeI
 
     x.save();
     x.beginPath();
-    x.roundRect(px, py, cellW, cellH, 16);
+    x.roundRect(px, py, cellW, cellH, 3);
     x.clip();
-    x.fillStyle = '#23161D';
+    x.fillStyle = '#1A1918';
     x.fillRect(px, py, cellW, cellH);
     if (hostFrames[i]) x.drawImage(hostFrames[i], px, py, cellW / 2, cellH);
     if (guestFrames[i]) x.drawImage(guestFrames[i], px + cellW / 2, py, cellW / 2, cellH);
-    x.fillStyle = 'rgba(255, 246, 232, 0.45)';
+    x.fillStyle = 'rgba(250, 248, 242, 0.45)';
     x.fillRect(px + cellW / 2 - 1, py, 2, cellH);
     if (i === CONFIG.heart.frameIndex && heart) {
       heartAnimator.drawSticker(x, px + cellW / 2, py, cellH, heart);
     }
     x.restore();
 
-    x.strokeStyle = 'rgba(59, 34, 48, 0.2)';
-    x.lineWidth = 3;
-    x.beginPath();
-    x.roundRect(px, py, cellW, cellH, 16);
-    x.stroke();
+    x.strokeStyle = 'rgba(26, 25, 24, 0.22)';
+    x.lineWidth = 2;
+    x.strokeRect(px, py, cellW, cellH);
   }
 
-  // Captions strip footer
-  x.fillStyle = '#634353';
-  x.font = '700 36px "Caveat", cursive, sans-serif';
+  // Contact Sheet Mono Footer
+  x.fillStyle = '#66625B';
+  x.font = '500 20px "IBM Plex Mono", monospace';
   x.textAlign = 'center';
-  x.fillText(`${formatDate()} · 4 poses, 2 cozy halves`, W / 2, H - pad - 54);
+  x.fillText(`${formatDate().toUpperCase()} · B&W 400 ISO · ${theme.label.toUpperCase()}`, W / 2, H - pad - 48);
   x.restore();
 
-  drawGoldStarSticker(x, W - pad - 52, pad + 56, 40, 0.25);
+  drawGoldStarSticker(x, W - pad - 52, pad + 56, 36, 0.25);
   return c;
 }

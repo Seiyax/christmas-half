@@ -1,12 +1,12 @@
 {
-  "name": "other half — christmas photo booth for two",
+  "name": "other half — b&w christmas photo booth for two",
   "short_name": "other half",
-  "description": "Take your half of 4 minimalist Christmas photos to the chorus, share your Christmas QR pass, and your person finishes every pose.",
+  "description": "Shoot your half of four black & white Christmas poses to the chorus, share your Christmas QR pass, and let your person finish every pose and choose the holiday frame.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FDFBF7",
-  "theme_color": "#9E1B26",
+  "background_color": "#F2EFE7",
+  "theme_color": "#B82924",
   "icons": [
     {
       "src": "assets/img/icon.svg",

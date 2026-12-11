@@ -373,112 +373,113 @@ export async function renderChristmasQrCard(
   canvas.height = H;
   const x = canvas.getContext('2d');
 
-  // 1. Soft minimalist frost-cream backdrop
-  const bg = x.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#FDF9F2');
-  bg.addColorStop(0.55, '#FAF1F2');
-  bg.addColorStop(1, '#EEF6F1');
-  x.fillStyle = bg;
+  // 1. Archival warm paper outer mat (#F2EFE7)
+  x.fillStyle = '#F2EFE7';
   x.fillRect(0, 0, W, H);
 
-  // Subtle outer-margin corner snowflakes (never overlapping the porcelain card edge)
-  drawTinySnowflake(x, 30, 36, 13, 'rgba(22, 66, 52, 0.18)');
-  drawTinySnowflake(x, W - 30, 38, 12, 'rgba(184, 32, 43, 0.18)');
-  drawTinySnowflake(x, 32, H - 30, 12, 'rgba(212, 161, 56, 0.28)');
-  drawTinySnowflake(x, W - 30, H - 30, 14, 'rgba(22, 66, 52, 0.18)');
+  // Subtle architectural corner crop/snow marks in outer margin
+  drawTinySnowflake(x, 30, 34, 12, 'rgba(30, 63, 50, 0.24)');
+  drawTinySnowflake(x, W - 30, 34, 12, 'rgba(184, 41, 36, 0.24)');
+  drawTinySnowflake(x, 30, H - 30, 12, 'rgba(184, 147, 71, 0.34)');
+  drawTinySnowflake(x, W - 30, H - 30, 12, 'rgba(30, 63, 50, 0.24)');
 
-  // 2. Main Porcelain Gift Pass Card
+  // 2. Physical Archival Print Card (sharp 10px studio stock corners, real directional shadow)
   const pad = 54;
   const cardX = pad;
   const cardY = 74;
   const cardW = W - pad * 2;
-  const cardH = H - 134;
+  const cardH = H - 132;
 
   x.save();
-  x.shadowColor = 'rgba(31, 24, 28, 0.12)';
-  x.shadowBlur = 42;
+  x.shadowColor = 'rgba(26, 25, 24, 0.14)';
+  x.shadowBlur = 46;
   x.shadowOffsetY = 18;
-  x.fillStyle = '#FFFFFF';
+  x.fillStyle = '#FAF8F2';
   x.beginPath();
-  x.roundRect(cardX, cardY, cardW, cardH, 44);
+  x.roundRect(cardX, cardY, cardW, cardH, 10);
   x.fill();
   x.restore();
 
-  // Delicate champagne-gold inner border & subtle top peppermint ribbon accent
+  // Crisp peppermint top seal stripe inside card clip
   x.save();
   x.beginPath();
-  x.roundRect(cardX, cardY, cardW, cardH, 44);
+  x.roundRect(cardX, cardY, cardW, cardH, 10);
   x.clip();
 
   const stripe = document.createElement('canvas');
-  stripe.width = 40;
-  stripe.height = 40;
+  stripe.width = 36;
+  stripe.height = 36;
   const sx = stripe.getContext('2d');
-  sx.fillStyle = '#FDFBF7';
-  sx.fillRect(0, 0, 40, 40);
-  sx.strokeStyle = '#C92732';
-  sx.lineWidth = 10;
+  sx.fillStyle = '#FAF8F2';
+  sx.fillRect(0, 0, 36, 36);
+  sx.strokeStyle = '#B82924';
+  sx.lineWidth = 8;
   sx.beginPath();
-  sx.moveTo(-10, 40);
-  sx.lineTo(40, -10);
-  sx.moveTo(10, 60);
-  sx.lineTo(60, 10);
+  sx.moveTo(-10, 36);
+  sx.lineTo(36, -10);
+  sx.moveTo(8, 54);
+  sx.lineTo(54, 8);
   sx.stroke();
   x.fillStyle = x.createPattern(stripe, 'repeat');
-  x.fillRect(cardX, cardY, cardW, 18);
+  x.fillRect(cardX, cardY, cardW, 14);
   x.restore();
 
-  x.strokeStyle = 'rgba(212, 161, 56, 0.45)';
-  x.lineWidth = 2.5;
+  // Hairline antique-brass inner architectural border
+  x.strokeStyle = 'rgba(184, 147, 71, 0.58)';
+  x.lineWidth = 2;
   x.beginPath();
-  x.roundRect(cardX + 18, cardY + 30, cardW - 36, cardH - 48, 32);
+  x.roundRect(cardX + 20, cardY + 28, cardW - 40, cardH - 48, 4);
   x.stroke();
 
-  // 3. Blender 3D Holly Topper perched neatly at top center of the card
+  // 3. Blender 3D Nordic Spruce Topper perched at top center
   if (hollyImg) {
-    const hw = 186;
+    const hw = 192;
     const hh = (hollyImg.height / hollyImg.width) * hw;
     x.save();
-    x.shadowColor = 'rgba(31, 24, 28, 0.2)';
+    x.shadowColor = 'rgba(26, 25, 24, 0.22)';
     x.shadowBlur = 18;
     x.shadowOffsetY = 8;
     x.drawImage(hollyImg, W / 2 - hw / 2, cardY - hh * 0.44, hw, hh);
     x.restore();
   }
 
-  // 4. Minimalist Editorial Header
-  x.fillStyle = '#1F181C';
-  x.font = '700 44px "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif';
+  // 4. Monocle Editorial Serif Header
+  x.fillStyle = '#B82924';
+  x.font = '600 17px "IBM Plex Mono", monospace';
   x.textAlign = 'center';
-  x.fillText('your half is wrapped', W / 2, cardY + 132);
+  x.fillText('EDITION NO. 25 · CHRISTMAS PASS', W / 2, cardY + 98);
 
-  x.fillStyle = '#6D5E65';
-  x.font = '600 28px "Caveat", cursive, sans-serif';
+  x.fillStyle = '#1A1918';
+  x.font = '600 48px "Cormorant Garamond", Georgia, serif';
+  x.fillText('Your half is wrapped.', W / 2, cardY + 148);
+
+  x.fillStyle = '#66625B';
+  x.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
   const names = [from, to].map((s) => (s || '').trim()).filter(Boolean);
   const subline =
     names.length === 2
-      ? `from ${names[0]} · for ${names[1]} ♥`
+      ? `from ${names[0]} · for ${names[1]}`
       : names.length === 1
-      ? `from ${names[0]} · scan to finish our poses ♥`
-      : 'scan with your camera to finish our 4 poses ♥';
-  x.fillText(subline, W / 2, cardY + 174);
+      ? `from ${names[0]} · scan to finish our four b&w poses`
+      : 'scan with your camera to finish our four b&w poses';
+  x.fillText(subline, W / 2, cardY + 186);
 
-  // 5. High-Contrast Cute Christmas QR Code inside a pure white protective frame
-  const qrBoxSize = 576;
+  // 5. High-Contrast Christmas QR Matrix inside pure archival white frame
+  const qrBoxSize = 556;
   const qrBoxX = (W - qrBoxSize) / 2;
-  const qrBoxY = cardY + 210;
+  const qrBoxY = cardY + 216;
 
   x.save();
   x.fillStyle = '#FFFFFF';
-  x.strokeStyle = 'rgba(22, 66, 52, 0.14)';
-  x.lineWidth = 3;
+  x.strokeStyle = '#CFC9BA';
+  x.lineWidth = 2;
   x.beginPath();
-  x.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 32);
+  x.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 6);
   x.fill();
   x.stroke();
   x.restore();
 
-  const quiet = 4; // Generous 4-module quiet zone guarantees instant camera scan
+  const quiet = 4;
   const totalMods = size + quiet * 2;
   const cell = qrBoxSize / totalMods;
   const ox = qrBoxX + quiet * cell;
@@ -487,12 +488,11 @@ export async function renderChristmasQrCard(
   const isFinderArea = (r, c) =>
     (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
 
-  // Protect a clean circular badge area in the very center (within ECC H 30% budget!)
   const mid = (size - 1) / 2;
   const badgeRadiusMods = size * 0.135;
 
-  // Draw data modules in rich evergreen pine rounded dots
-  x.fillStyle = '#164234';
+  // Deep Nordic Spruce crisp rounded squares
+  x.fillStyle = '#1E3F32';
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       if (!grid[r][c] || isFinderArea(r, c)) continue;
@@ -502,40 +502,37 @@ export async function renderChristmasQrCard(
       const mx = ox + c * cell;
       const my = oy + r * cell;
       x.beginPath();
-      x.roundRect(mx + cell * 0.08, my + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.34);
+      x.roundRect(mx + cell * 0.08, my + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.22);
       x.fill();
     }
   }
 
-  // Draw cute Christmas rounded Finder Eyes (crimson outer frame + deep pine/gold center)
+  // Holiday Lacquer Red + Deep Spruce Finder Eyes
   const drawChristmasFinder = (row0, col0, innerColor) => {
     const fx = ox + col0 * cell;
     const fy = oy + row0 * cell;
     const f7 = cell * 7;
 
-    // Outer crimson rounded ring
-    x.fillStyle = '#B8202B';
+    x.fillStyle = '#B82924';
     x.beginPath();
-    x.roundRect(fx, fy, f7, f7, cell * 1.65);
+    x.roundRect(fx, fy, f7, f7, cell * 1.1);
     x.fill();
 
-    // Inner white cutout
     x.fillStyle = '#FFFFFF';
     x.beginPath();
-    x.roundRect(fx + cell, fy + cell, cell * 5, cell * 5, cell * 1.05);
+    x.roundRect(fx + cell, fy + cell, cell * 5, cell * 5, cell * 0.65);
     x.fill();
 
-    // Center festive square
     x.fillStyle = innerColor;
     x.beginPath();
-    x.roundRect(fx + cell * 2, fy + cell * 2, cell * 3, cell * 3, cell * 0.72);
+    x.roundRect(fx + cell * 2, fy + cell * 2, cell * 3, cell * 3, cell * 0.45);
     x.fill();
   };
-  drawChristmasFinder(0, 0, '#164234');
-  drawChristmasFinder(0, size - 7, '#164234');
-  drawChristmasFinder(size - 7, 0, '#164234');
+  drawChristmasFinder(0, 0, '#1E3F32');
+  drawChristmasFinder(0, size - 7, '#1E3F32');
+  drawChristmasFinder(size - 7, 0, '#1E3F32');
 
-  // Center white halo + Blender 3D crimson heart emblem!
+  // Center halo + Blender 3D Lacquer Heart emblem
   const centerPxX = qrBoxX + qrBoxSize / 2;
   const centerPxY = qrBoxY + qrBoxSize / 2;
   const badgePxR = badgeRadiusMods * cell * 1.08;
@@ -545,27 +542,27 @@ export async function renderChristmasQrCard(
   x.beginPath();
   x.arc(centerPxX, centerPxY, badgePxR, 0, Math.PI * 2);
   x.fill();
-  x.strokeStyle = 'rgba(212, 161, 56, 0.55)';
-  x.lineWidth = 3;
+  x.strokeStyle = 'rgba(184, 147, 71, 0.68)';
+  x.lineWidth = 2.5;
   x.stroke();
 
   if (heartImg) {
     const hs = badgePxR * 1.68;
     x.drawImage(heartImg, centerPxX - hs / 2, centerPxY - hs / 2, hs, hs);
   } else {
-    drawVectorHeart(x, centerPxX, centerPxY + 2, badgePxR * 0.62, '#B8202B');
+    drawVectorHeart(x, centerPxX, centerPxY + 2, badgePxR * 0.62, '#B82924');
   }
   x.restore();
 
-  // 6. Cute Mini Snowball & Ginger footer stamp
+  // 6. Heirloom Nori & Kip Atelier Mini Stamp + Tabular Mono Footer
   if (mascotImg) {
-    const mw = 166;
+    const mw = 176;
     const mh = (mascotImg.height / mascotImg.width) * mw;
-    x.drawImage(mascotImg, W / 2 - mw / 2, qrBoxY + qrBoxSize + 18, mw, mh);
+    x.drawImage(mascotImg, W / 2 - mw / 2, qrBoxY + qrBoxSize + 24, mw, mh);
   }
 
-  x.fillStyle = '#6D5E65';
-  x.font = '600 22px "Fredoka", system-ui, sans-serif';
+  x.fillStyle = '#66625B';
+  x.font = '500 18px "IBM Plex Mono", monospace';
   x.textAlign = 'center';
-  x.fillText(`${brand} · private christmas gift pass`, W / 2, cardY + cardH - 36);
+  x.fillText(`${brand.toUpperCase()} · PRIVATE B&W 400 STUDIO PASS`, W / 2, cardY + cardH - 36);
 }

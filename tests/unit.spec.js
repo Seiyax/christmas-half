@@ -220,7 +220,7 @@ test('api/booth full host -> status -> guest -> 409 double-finish -> expiry life
   assert.equal(st1.status, 200);
   assert.deepEqual(st1.body, { host: true, guest: false });
 
-  // 4. Guest finishes booth
+  // 4. Guest finishes booth and selects the Christmas strip frame!
   const finish = await invokeHandler(handler, {
     method: 'POST',
     url: '/api/booth',
@@ -229,7 +229,7 @@ test('api/booth full host -> status -> guest -> 409 double-finish -> expiry life
       id,
       frames: FOUR_JPEGS,
       heart: { y: 0.6, s: 0.3 },
-      meta: { to: 'Leo ✨' },
+      meta: { to: 'Leo ✨', theme: 'candycane' },
     },
   });
   assert.equal(finish.status, 200);
@@ -243,7 +243,7 @@ test('api/booth full host -> status -> guest -> 409 double-finish -> expiry life
   });
   assert.equal(doubleFinish.status, 409);
 
-  // 6. Reading completed booth returns both halves, heart & merged meta
+  // 6. Reading completed booth returns both halves, heart & guest-chosen theme
   const loaded = await invokeHandler(handler, { method: 'GET', url: `/api/booth?id=${id}` });
   assert.equal(loaded.status, 200);
   assert.equal(loaded.body.host.length, 4);
@@ -251,6 +251,7 @@ test('api/booth full host -> status -> guest -> 409 double-finish -> expiry life
   assert.deepEqual(loaded.body.heart, { y: 0.6, s: 0.3 });
   assert.equal(loaded.body.meta.from, 'Clara');
   assert.equal(loaded.body.meta.to, 'Leo ✨');
+  assert.equal(loaded.body.meta.theme, 'candycane');
 
   // 7. Auto-deletion after completedTtlHours (24h)
   fakeNow += 25 * 3600_000;
