@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF6E8"/>
+      <stop offset="55%" stop-color="#FFDCE4"/>
+      <stop offset="100%" stop-color="#D9F3E4"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#3B2230" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#FFFDF8" stroke-width="10" stroke-dasharray="22 14"/>
+
+  <!-- Cute snowflakes -->
+  <g stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" opacity="0.88">
+    <path d="M98 92 V132 M78 112 H118 M84 98 L112 126 M112 98 L84 126"/>
+    <path d="M416 96 V130 M399 113 H433 M404 101 L428 125 M428 101 L404 125"/>
+  </g>
+
+  <!-- Two-Half Kawaii Paper Heart -->
+  <g filter="url(#sh)">
+    <!-- Left candy-red half -->
+    <path d="M251 402 C188 344 92 278 92 194 C92 134 138 94 192 94 C224 94 242 112 251 134 Z"
+          fill="#E8453C" stroke="#FFFDF8" stroke-width="16" stroke-linejoin="round"/>
+    <!-- Right butter-gold / gingerbread half -->
+    <path d="M261 402 C324 344 420 278 420 194 C420 134 374 94 320 94 C288 94 270 112 261 134 Z"
+          fill="#FFC94A" stroke="#FFFDF8" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Kawaii eyes & blush on each half -->
+  <circle cx="184" cy="212" r="15" fill="#3B2230"/>
+  <circle cx="179" cy="206" r="5" fill="#FFFDF8"/>
+  <ellipse cx="156" cy="236" rx="18" ry="10" fill="#FFD3DC" opacity="0.88"/>
+
+  <circle cx="328" cy="212" r="15" fill="#3B2230"/>
+  <circle cx="323" cy="206" r="5" fill="#FFFDF8"/>
+  <ellipse cx="356" cy="236" rx="18" ry="10" fill="#FF98AE" opacity="0.72"/>
+
+  <!-- Sweet joined smile across the seam -->
+  <path d="M226 244 Q256 276 286 244" fill="none" stroke="#3B2230" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Little pine holly sprig on top -->
+  <ellipse cx="222" cy="96" rx="34" ry="17" fill="#1F5E4B" stroke="#FFFDF8" stroke-width="7" transform="rotate(-24 222 96)"/>
+  <ellipse cx="290" cy="96" rx="34" ry="17" fill="#28775F" stroke="#FFFDF8" stroke-width="7" transform="rotate(24 290 96)"/>
+  <circle cx="256" cy="98" r="17" fill="#E8453C" stroke="#FFFDF8" stroke-width="6"/>
+</svg>

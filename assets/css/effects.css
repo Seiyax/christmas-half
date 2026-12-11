@@ -1,0 +1,491 @@
+/* ==========================================================================
+   other half — Smooth Physics Animations, Curtain Cascade, Blender 3D Baubles,
+   3D Folded Pillow-Heart, Articulated 3D Gift Unwrap & Reduced Motion
+   ========================================================================== */
+
+/* 0. Staggered Spring Entrance Cascade as Curtain Opens */
+.stagger-in {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d, 0) * 65ms + 160ms),
+    transform 0.68s cubic-bezier(0.22, 1.32, 0.36, 1) calc(var(--d, 0) * 65ms + 160ms);
+}
+
+body.entered .stagger-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Primary Pill Button Glossy Sheen Sweep */
+.btn.primary-sheen {
+  overflow: hidden;
+}
+
+.btn.primary-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: skewX(-24deg);
+  pointer-events: none;
+  animation: sheenSweep 4.6s ease-in-out infinite;
+}
+
+@keyframes sheenSweep {
+  0%, 72%, 100% { left: -75%; opacity: 0; }
+  78% { opacity: 1; }
+  94% { left: 135%; opacity: 0; }
+}
+
+/* 1. Cozy Red Photo-Booth Curtain Opening on First Load */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+}
+
+.curtain-half {
+  position: relative;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #B5242F 0 28px,
+      #D6383E 28px 54px,
+      #8E1A23 54px 66px
+    );
+  box-shadow: inset 0 0 40px rgba(40, 8, 14, 0.4);
+  transition: transform 0.92s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.42s ease 0.52s;
+}
+
+.curtain-half.left { border-right: 5px solid var(--gold); }
+.curtain-half.right { border-left: 5px solid var(--gold); }
+
+#curtain.open .curtain-half.left { transform: translateX(-106%); opacity: 0; }
+#curtain.open .curtain-half.right { transform: translateX(106%); opacity: 0; }
+
+/* 2. Blender 3D Glossy Bauble Countdown (3 - 2 - 1) */
+#big {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bauble-3d-wrap {
+  position: relative;
+  width: clamp(82px, calc(var(--sw) * 0.44), 132px);
+  height: clamp(82px, calc(var(--sw) * 0.44), 132px);
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 8%;
+}
+
+.bauble-halo {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 120, 0.72), rgba(255, 255, 255, 0) 70%);
+  filter: blur(6px);
+}
+
+.bauble-3d-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(59, 34, 48, 0.45));
+}
+
+#big.pop {
+  animation: baubleDropSwing 0.76s cubic-bezier(0.22, 1.45, 0.42, 1);
+}
+
+@keyframes baubleDropSwing {
+  0% { opacity: 0; transform: scale(0.28) translateY(-34px) rotate(-18deg); }
+  28% { opacity: 1; transform: scale(1.14) translateY(2px) rotate(9deg); }
+  50% { opacity: 1; transform: scale(0.96) rotate(-5deg); }
+  76% { opacity: 1; transform: scale(1.02) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1.16) translateY(-8px) rotate(0deg); }
+}
+
+/* 3. Camera Flash + Cozy Booth Screen-Shake */
+#sflash {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: radial-gradient(circle, #FFFFFF 20%, #FFF6E8 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#sflash.go { animation: slotFlash 0.42s ease-out; }
+
+@keyframes slotFlash {
+  0% { opacity: 0; }
+  12% { opacity: 0.96; }
+  100% { opacity: 0; }
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: radial-gradient(circle, rgba(255, 253, 248, 0.85), rgba(255, 232, 210, 0.5));
+  opacity: 0;
+  pointer-events: none;
+}
+
+#flash.go { animation: pageFlash 0.48s ease-out; }
+
+@keyframes pageFlash {
+  0% { opacity: 0; }
+  10% { opacity: 0.62; }
+  100% { opacity: 0; }
+}
+
+.booth-cabinet.shake {
+  animation: cozyShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes cozyShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3.5px, 2px) rotate(-0.7deg); }
+  55% { transform: translate(3.5px, -2px) rotate(0.7deg); }
+  80% { transform: translate(-1.5px, 1px) rotate(-0.3deg); }
+}
+
+/* 4. Blender 3D Unfolding Pillow-Heart & Dotted Heart Guide */
+#heartWrap,
+#heartGuide {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--hy, 0.6) * 100%);
+  height: calc(var(--hs, 0.3) * 100%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#heartGuide {
+  top: calc(var(--gy, 0.6) * 100%);
+  height: calc(var(--gs, 0.3) * 100%);
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  filter: drop-shadow(0 2px 4px rgba(59, 34, 48, 0.55));
+}
+
+#heartGuide.on {
+  opacity: 1;
+  animation: guidePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes guidePulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.07); }
+}
+
+#heartGuide svg { width: 100%; height: 100%; overflow: visible; }
+
+#heartWrap {
+  z-index: 7;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+#heartWrap.on { opacity: 1; }
+
+#heartC {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  filter: drop-shadow(0 6px 10px rgba(59, 34, 48, 0.32));
+}
+
+#heartWrap.vid #heartC { display: block; }
+#heartWrap.vid .ph { display: none; }
+
+.ph {
+  position: absolute;
+  inset: 0;
+  perspective: 650px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 8px 14px rgba(59, 34, 48, 0.38));
+}
+
+.ph .hl-3d,
+.ph .hr-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  backface-visibility: visible;
+}
+
+.ph .hr-3d {
+  transform-origin: 50% 50%;
+}
+
+#heartWrap.on .ph {
+  animation: heartPopBounce 1.35s cubic-bezier(0.25, 1.38, 0.45, 1) forwards;
+}
+
+#heartWrap.on .ph .hr-3d {
+  animation: paperUnfold 1.05s cubic-bezier(0.55, 0, 0.25, 1) 0.14s forwards;
+}
+
+@keyframes heartPopBounce {
+  0% { transform: scale(0.4); }
+  36% { transform: scale(1.18); }
+  62% { transform: scale(0.96); }
+  82% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes paperUnfold {
+  0% { transform: rotateY(-172deg); filter: brightness(0.75); }
+  55% { transform: rotateY(-36deg); filter: brightness(0.95); }
+  100% { transform: rotateY(0deg); filter: brightness(1.06); }
+}
+
+/* 5. Blender 3D Snowball & Ginger Floating / Cheer / Boing Choreography */
+.mascot-3d-btn {
+  animation: mascotFloat 3.4s ease-in-out infinite;
+}
+
+.mascot-3d-btn.mood-cheer {
+  animation: mascotCheer 1.05s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+}
+
+.mascot-3d-btn.mood-sleepy {
+  animation: mascotSleepy 4.4s ease-in-out infinite;
+}
+
+.mascot-3d-btn.mood-peek {
+  animation: mascotPeek 2.4s ease-in-out infinite;
+}
+
+.mascot-3d-btn.boing {
+  animation: mascotBoing 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-5px) rotate(0.8deg); }
+}
+
+@keyframes mascotCheer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-9px) scale(1.04, 1.05); }
+  68% { transform: translateY(1px) scale(1.04, 0.96); }
+}
+
+@keyframes mascotSleepy {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg) scale(1); }
+  50% { transform: translateY(2px) rotate(1.4deg) scale(1.02, 0.98); }
+}
+
+@keyframes mascotPeek {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+@keyframes mascotBoing {
+  0% { transform: scale(1, 1); }
+  25% { transform: scale(1.16, 0.84) translateY(3px); }
+  55% { transform: scale(0.92, 1.12) translateY(-10px); }
+  78% { transform: scale(1.05, 0.96) translateY(0); }
+  100% { transform: scale(1, 1); }
+}
+
+/* 6. Articulated 2-Layer Blender 3D Gift Box (Wiggle + Peek + Lid Pop-Off!) */
+.gift-3d-rig {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  transform-origin: 50% 85%;
+  animation: giftWiggle 2.8s ease-in-out infinite;
+}
+
+.gift-magic-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 84px;
+  height: 46px;
+  transform: translate(-50%, -50%) scale(0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 110, 0.88), rgba(255, 196, 80, 0) 70%);
+  opacity: 0.45;
+  filter: blur(6px);
+  animation: giftGlowPulse 2.8s ease-in-out infinite;
+}
+
+.gift-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(59, 34, 48, 0.22));
+}
+
+.gift-lid-img {
+  z-index: 2;
+  transform-origin: 50% 42%;
+  animation: lidPeek 2.8s ease-in-out infinite;
+}
+
+.gift-base-img {
+  z-index: 1;
+}
+
+.gift-3d-rig.unwrapping {
+  animation: giftPop 0.72s cubic-bezier(0.22, 1.45, 0.45, 1) forwards;
+}
+
+.gift-3d-rig.unwrapping .gift-magic-glow {
+  animation: none;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(2.2);
+  transition: transform 0.55s ease, opacity 0.55s ease;
+}
+
+.gift-3d-rig.unwrapping .gift-lid-img {
+  animation: lidFlyOff 0.82s cubic-bezier(0.2, 1.25, 0.4, 1) forwards;
+}
+
+@keyframes giftWiggle {
+  0%, 68%, 100% { transform: rotate(0deg) scale(1); }
+  75% { transform: rotate(-5.5deg) scale(1.04, 0.97); }
+  82% { transform: rotate(5.5deg) scale(0.98, 1.05); }
+  90% { transform: rotate(-3deg) scale(1.02); }
+}
+
+@keyframes lidPeek {
+  0%, 68%, 100% { transform: translateY(0) rotate(0deg); }
+  77% { transform: translateY(-7px) rotate(-5deg); }
+  85% { transform: translateY(-4px) rotate(4deg); }
+}
+
+@keyframes giftGlowPulse {
+  0%, 68%, 100% { opacity: 0.28; transform: translate(-50%, -50%) scale(0.8); }
+  80% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+@keyframes giftPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.16, 0.88); }
+  70% { transform: scale(0.96, 1.08); }
+  100% { transform: scale(1.02); }
+}
+
+@keyframes lidFlyOff {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  45% { transform: translate(12px, -38px) rotate(18deg) scale(1.06); opacity: 1; }
+  100% { transform: translate(34px, -78px) rotate(42deg) scale(0.85); opacity: 0; }
+}
+
+/* Ribbon Wrapping Loader Spinner */
+.ribbon-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-hand);
+  font-size: 21px;
+  color: var(--cranberry);
+}
+
+.ribbon-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--blush);
+  border-top-color: var(--candy-red);
+  border-right-color: var(--gold);
+  animation: spinRibbon 0.85s linear infinite;
+}
+
+@keyframes spinRibbon {
+  to { transform: rotate(360deg); }
+}
+
+.btn.copied-ok {
+  background: linear-gradient(180deg, #28775F, var(--pine));
+  box-shadow: 0 5px 0 var(--pine-deep);
+}
+
+/* ==========================================================================
+   Full prefers-reduced-motion Accessibility Support
+   Replaces motion with gentle static/twinkle-only states — never removes features
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #curtain { display: none !important; }
+
+  .stagger-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .btn.primary-sheen::after { display: none; }
+
+  .mistletoe-wrap,
+  .mistletoe-wrap.sway-hard,
+  .mascot-3d-btn,
+  .gift-3d-rig,
+  .gift-lid-img,
+  .gift-magic-glow,
+  .booth-cabinet.shake,
+  #heartGuide.on {
+    animation: none !important;
+  }
+
+  .booth-cabinet.tilt-3d,
+  .grid-preview-wrap.tilt-3d #gridPreviewCanvas {
+    transform: none !important;
+  }
+
+  .garland .bulb,
+  .garland.beat-active .bulb {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  #big.pop { animation: reducedPop 0.72s ease-out !important; }
+
+  @keyframes reducedPop {
+    0% { opacity: 0; }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .ribbon-spinner { animation-duration: 2.4s !important; }
+
+  .btn,
+  .icon-pill,
+  .chip,
+  .step-card,
+  .ico-3d,
+  #toast,
+  #lightC,
+  .feed canvas {
+    transition-duration: 0.01ms !important;
+  }
+}

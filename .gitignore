@@ -1,0 +1,7 @@
+node_modules/
+.local-booths/
+.vercel/
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,475 @@
+/* ==========================================================================
+   other half — Results Printing Booth, Ribbon Bow, 2x2 Grid Toggle,
+   Lightbox & Replay Modal
+   ========================================================================== */
+
+#results {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto minmax(180px, 0.6fr);
+  align-items: center;
+  gap: clamp(18px, 3.5vw, 56px);
+  padding: calc(64px + var(--safe-top)) calc(20px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 211, 220, 0.72), transparent 46%),
+    radial-gradient(circle at 84% 78%, rgba(191, 232, 210, 0.66), transparent 50%),
+    linear-gradient(155deg, #FFF7EA 0%, #FFF0F3 55%, #EEF9F2 100%);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+#results.show {
+  opacity: 1;
+}
+
+.rl {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-self: end;
+  width: min(100%, 380px);
+}
+
+.rl h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 0.96;
+  color: var(--ink);
+}
+
+.rl h2 .accent {
+  color: var(--cranberry);
+}
+
+.pnote {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 23px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  min-height: 28px;
+}
+
+.layout-switch {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 248, 0.9);
+  border: 2px solid rgba(59, 34, 48, 0.14);
+  gap: 4px;
+}
+
+.layout-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.layout-switch button:hover:not(.active) {
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.layout-switch button.active {
+  background: var(--pine);
+  color: var(--paper);
+  box-shadow: 0 3px 8px rgba(31, 94, 75, 0.25);
+}
+
+.acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#results:not(.printed) .acts,
+#results:not(.printed) .layout-switch {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+#shareNote {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pine);
+  min-height: 20px;
+}
+
+/* Cozy Christmas Printing Slot & Tray */
+.pair {
+  position: relative;
+  height: min(82dvh, calc(100dvh - 110px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 0.54;
+  container-type: size;
+}
+
+.stage.grid-mode {
+  aspect-ratio: 1.05;
+  height: min(74dvh, 520px);
+}
+
+.plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 13cqh;
+  border-radius: 2.2cqh;
+  z-index: 2;
+  background:
+    linear-gradient(180deg, #FF6D63 0%, var(--candy-red) 48%, var(--cranberry) 100%);
+  border: 0.4cqh solid var(--paper);
+  box-shadow:
+    inset 0 0.25cqh 0 rgba(255, 255, 255, 0.5),
+    0 1.4cqh 2.6cqh rgba(59, 34, 48, 0.2);
+}
+
+.slit {
+  position: absolute;
+  left: 50%;
+  top: 6.7cqh;
+  width: 38cqh;
+  height: 1.8cqh;
+  transform: translateX(-50%);
+  border-radius: 1cqh;
+  background: linear-gradient(180deg, #1E0D14, #3B2230);
+  box-shadow:
+    inset 0 0.3cqh 0.5cqh rgba(0, 0, 0, 0.8),
+    0 0.16cqh 0 rgba(255, 255, 255, 0.5);
+  transition: box-shadow 0.3s ease;
+}
+
+.printing .slit {
+  box-shadow:
+    inset 0 0.3cqh 0.5cqh rgba(0, 0, 0, 0.7),
+    0 0 1.6cqh 0.4cqh rgba(255, 201, 74, 0.85);
+}
+
+.mark {
+  position: absolute;
+  left: 4.5cqh;
+  top: 2.4cqh;
+  font-family: var(--font-display);
+  font-size: 2.1cqh;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: 0 0.15cqh 0 rgba(59, 34, 48, 0.35);
+}
+
+.led {
+  position: absolute;
+  right: 4.8cqh;
+  top: 3cqh;
+  width: 1.6cqh;
+  height: 1.6cqh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFDF8, var(--mint) 55%, var(--pine));
+  border: 0.2cqh solid var(--paper);
+}
+
+.printing .led {
+  background: radial-gradient(circle at 35% 35%, #FFFDF8, var(--gold) 55%, #E08F00);
+  box-shadow: 0 0 1.2cqh 0.45cqh rgba(255, 201, 74, 0.85);
+  animation: ledPulse 0.7s ease-in-out infinite;
+}
+
+@keyframes ledPulse {
+  50% { opacity: 0.45; transform: scale(0.92); }
+}
+
+.rod {
+  position: absolute;
+  top: 6cqh;
+  bottom: 6cqh;
+  width: 1.6cqh;
+  z-index: 0;
+  border-radius: 1cqh;
+  background: repeating-linear-gradient(-45deg, #FFFDF8 0 1.2cqh, var(--candy-red) 1.2cqh 2.4cqh);
+  box-shadow: 0.3cqh 0.8cqh 1.4cqh rgba(59, 34, 48, 0.14);
+}
+
+.rod.l { left: 3.4cqh; }
+.rod.r { right: 3.4cqh; }
+
+.feed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7.4cqh;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.feed canvas {
+  position: absolute;
+  top: 0;
+  height: 64cqh;
+  width: auto;
+  transform: translate(0, -64cqh);
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  cursor: wait;
+  filter: drop-shadow(0 0.8cqh 1.4cqh rgba(59, 34, 48, 0.22));
+  transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.feed canvas.landed {
+  cursor: zoom-in;
+}
+
+.feed canvas.landed:hover,
+.feed canvas.landed:focus-visible {
+  translate: 0 -2.6cqh;
+}
+
+/* Festive Blender 3D Satin Ribbon Bow tying onto the printed strip! */
+.strip-bow {
+  position: absolute;
+  left: 50%;
+  top: 30.5cqh;
+  transform: translate(-50%, -50%) scale(0);
+  width: 17.5cqh;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0.8cqh 1.2cqh rgba(59, 34, 48, 0.28));
+}
+
+.strip-bow.tied {
+  animation: bowTie 0.72s cubic-bezier(0.22, 1.45, 0.48, 1) forwards;
+}
+
+@keyframes bowTie {
+  0% { opacity: 0; transform: translate(-50%, -65%) scale(0.2) rotate(-18deg); }
+  65% { opacity: 1; transform: translate(-50%, -50%) scale(1.16) rotate(4deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+}
+
+.tray-back {
+  position: absolute;
+  left: 2.8cqh;
+  right: 2.8cqh;
+  top: 84cqh;
+  height: 9cqh;
+  z-index: 1;
+  border-radius: 1.5cqh 1.5cqh 0.8cqh 0.8cqh;
+  background: linear-gradient(180deg, #2B7A61, var(--pine-deep));
+}
+
+.tray-front {
+  position: absolute;
+  left: 1.8cqh;
+  right: 1.8cqh;
+  bottom: 2.2cqh;
+  height: 11cqh;
+  z-index: 4;
+  border-radius: 0.8cqh 0.8cqh 2.6cqh 2.6cqh;
+  background: linear-gradient(180deg, #2D7D64 0%, var(--pine) 55%, var(--pine-deep) 100%);
+  border: 0.35cqh solid var(--paper);
+  box-shadow: 0 0.8cqh 1.8cqh rgba(59, 34, 48, 0.18);
+}
+
+.base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.8cqh;
+  border-radius: 1.4cqh;
+  z-index: 4;
+  background: linear-gradient(180deg, #FFE188, var(--gold));
+  border: 0.25cqh solid var(--paper);
+  box-shadow: 0 1cqh 2cqh rgba(59, 34, 48, 0.2);
+}
+
+/* 2x2 Grid Card Preview inside Results with 3D tilt */
+.grid-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: min(74dvh, 560px);
+  max-width: min(88vw, 580px);
+  perspective: 1100px;
+}
+
+.grid-preview-wrap.tilt-3d #gridPreviewCanvas {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+.replay-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#gridPreviewCanvas {
+  width: 100%;
+  height: auto;
+  max-height: min(72dvh, 540px);
+  border-radius: 22px;
+  cursor: zoom-in;
+  box-shadow: 0 18px 34px rgba(59, 34, 48, 0.22);
+  transition: transform 0.24s ease;
+}
+
+#gridPreviewCanvas:hover {
+  transform: scale(1.02);
+}
+
+/* Lightbox & Replay Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px;
+  background: rgba(59, 34, 48, 0.72);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+}
+
+#lightC {
+  max-height: calc(100dvh - 96px);
+  max-width: min(82vw, 720px);
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 24px 48px rgba(20, 8, 15, 0.45);
+  cursor: zoom-out;
+  transform: scale(0.92);
+  transition: transform 0.3s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.modal-backdrop.show #lightC {
+  transform: scale(1);
+}
+
+.lacts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.replay-box {
+  background: var(--paper);
+  border: 4px solid var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  max-width: min(92vw, 560px);
+  width: 100%;
+  box-shadow: 0 24px 48px rgba(20, 8, 15, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.replay-box h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+#replayCanvas {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 14px;
+  background: #23161D;
+  box-shadow: 0 8px 18px rgba(59, 34, 48, 0.16);
+}
+
+.replay-caption {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  color: var(--cranberry);
+  min-height: 30px;
+  text-align: center;
+}
+
+.replay-acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 920px), (max-aspect-ratio: 1 / 1) {
+  #results {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .rl {
+    justify-self: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .layout-switch {
+    align-self: center;
+  }
+
+  .acts {
+    justify-content: center;
+  }
+
+  .pair {
+    height: min(64dvh, 520px);
+  }
+
+  .modal-backdrop {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #lightC {
+    max-height: calc(100dvh - 150px);
+    max-width: 92vw;
+  }
+
+  .lacts {
+    flex-direction: row;
+  }
+}

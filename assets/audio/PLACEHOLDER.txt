@@ -1,0 +1,2 @@
+Place your own licensed `song.m4a` clip in this folder and set `CONFIG.music.audioSrc = 'assets/audio/song.m4a'` in `config.js`.
+Until then, `other half` automatically plays its built-in original Web Audio Christmas music-box jingle!

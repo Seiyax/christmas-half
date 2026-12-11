@@ -1,0 +1,24 @@
+{
+  "name": "other-half-christmas",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cozy kawaii Christmas asynchronous photo booth for two",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/unit.spec.js",
+    "test:e2e": "npx playwright test",
+    "render:blender": "blender --background --python blender/render_all.py -- mascots props allprops icons",
+    "generate:assets": "node scripts/generate-assets.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^0.27.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
